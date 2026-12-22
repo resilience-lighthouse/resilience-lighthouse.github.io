@@ -10,9 +10,10 @@
     <div id="legend"><b>How hot it feels, °F</b><i></i><span><em>90</em><em>100</em><em>110</em></span></div>
     <div id="north" aria-label="North arrow"><svg viewBox="-20 -20 40 40" width="40" height="40"><path d="M0-15 6 9 0 5-6 9Z"/></svg>N</div>
     <div id="best-spot" hidden><span>Best spot: 100</span></div>
-    <p id="msg" role="status">Drawing the street from city data</p>
+    <p id="msg" role="status"></p>
+    <div id="load"><p class="name">West 134th Street, Harlem</p><progress id="bar" max="100" value="3" aria-label="Loading the street"></progress><p id="step" role="status">Opening the tool</p></div>
   </section>
-  <section id="panel">
+  <section id="panel" inert>
     <p class="home">A tool by <a href="/">Urban Resilience Lighthouse</a></p>
     <h1>Where should the next tree go?</h1>
     <p>Tap a yellow dot to plant a tree. The bigger the dot, the more a tree there cools the sidewalk.</p>
@@ -58,5 +59,5 @@
   <p class="cite">[1] Bröde et al. 2012, doi.org/10.1007/s00484-011-0454-1. [2] Lindberg et al. 2008, doi.org/10.1007/s00484-008-0162-7. [3] Lindberg and Grimmond 2011, doi.org/10.1007/s00704-010-0382-8. [4] McPherson et al. 2016, Urban Tree Database, doi.org/10.2737/RDS-2016-0005. [5] NYC Parks, Tree Planting Standards, 2008.</p>
   <p class="cite">Urban Resilience Lighthouse, City College of New York. <span id="full"></span></p></section>
 </article>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js" onerror="document.getElementById('step').textContent='The tool did not load. Check your connection and reload the page.'"></script>
 </html>

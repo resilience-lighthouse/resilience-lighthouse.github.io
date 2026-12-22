@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { tree, formOf } from './tree.js';
 import { DAY, WEATHER, sun, heightGrid, inRings, sunlight, sky, horizon, felt, toF } from './heat.js';
 import { crownOf, later } from './grow.js';
-import { street as survey, newTree } from './place.js';
+import { street as survey, newTree, LIFE } from './place.js';
 
 const $ = id => document.getElementById(id), RAD = Math.PI / 180;
 const ROT = 29 * RAD, HX = 90, HY = 48, FAR = 95; // the drawn frame, and the margin whose buildings still cast shade into it
@@ -15,11 +15,13 @@ const KINDS = { t: ['tree', 'trees'], c: ['shade canopy', 'shade canopies'] }, C
 const EMBED = new URLSearchParams(location.search).has('embed');
 if (EMBED) document.documentElement.classList.add('embed');
 const say = m => { $('msg').textContent = m; };
+// The loading bar. Each stage is shown before its work starts; the short pause lets the browser paint it.
+const stage = (text, share) => { $('step').textContent = text; $('bar').value = share; return document.hidden ? null : new Promise(r => setTimeout(r, 30)); };
 
 async function soda(id, where) {
   const r = await fetch(`https://data.cityofnewyork.us/resource/${id}.json?` + new URLSearchParams({ $where: where, $limit: 5000 }));
   if (!r.ok) throw new Error(`NYC Open Data answered ${r.status}`);
-  return r.json();
+  const rows = await r.json(); $('bar').value += 9; return rows;
 }
 const rings = poly => poly.map(r => r.map(plan));
 async function load() {
@@ -38,7 +40,9 @@ async function load() {
 }
 
 let D;
-try { D = await load(); } catch (e) { say('City data did not load. Reload the page to try again.'); throw e; }
+await stage('Loading buildings, trees and sidewalks from NYC Open Data', 10);
+try { D = await load(); } catch (e) { $('step').textContent = 'City data did not load. Reload the page to try again.'; throw e; }
+await stage('Following the sun between the buildings', 48);
 const grid = heightGrid(D.buildings, HX + FAR, HY + FAR);
 const boxes = new Map(); // each outline's bounds, so most points skip the full test
 const bounds = r => { if (!boxes.has(r)) { const a = r[0].map(p => p[0]), b = r[0].map(p => p[1]); boxes.set(r, [Math.min(...a), Math.max(...a), Math.min(...b), Math.max(...b)]); } return boxes.get(r); };
@@ -100,7 +104,10 @@ function field(after) {
 }
 // ---------- where a tree helps most (place.js)
 const walk = []; for (let y = -HY - 19.5; y < HY + 20; y++) for (let x = -HX - 19.5; x < HX + 20; x++) if (kindAt(x, y) === 2) walk.push({ x, y });
+await stage('Finding the open spots for a tree', 56);
 const P = survey(grid, treesAt, walk, kindAt, direction, within);
+for (const [k, [y]] of LIFE.entries()) { await stage(y ? `Growing a tree on every open spot: ${y} years` : 'Planting a tree on every open spot', 66 + 8 * k); P.at(y); }
+await stage('Drawing the street', 97);
 // Score: heat a tree takes off the sidewalk over its first 30 years; one tree in the best open spot scores 100. It stays put while years and hours change.
 const ALL = P.worth(), BEST = ALL[0], score = items => Math.round(100 * P.life(y => placed(y, items)) / BEST.g);
 
@@ -277,7 +284,7 @@ $('page').onclick = () => { if (growing) clearInterval(growing); sheet(); }; $('
 $('back').onclick = () => { $('sheet').hidden = true; $('app').hidden = false; fit(); update(); };
 ctl.addEventListener('change', () => { render(); const a = Math.atan2(cam.position.x - ctl.target.x, cam.position.z - ctl.target.z); $('north').firstChild.style.transform = `rotate(${a / RAD - 29}deg)`; });
 new ResizeObserver(fit).observe($('view'));
-say(''); changed(); fit(); ctl.dispatchEvent({ type: 'change' });
+changed(); fit(); ctl.dispatchEvent({ type: 'change' }); $('load').remove(); $('panel').inert = false;
 if (new URLSearchParams(location.search).has('sheet') && S.items.length) sheet();
 document.body.dataset.ready = '1';
 if (EMBED) {
