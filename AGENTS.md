@@ -66,7 +66,8 @@ General rules are in `~/.claude/CLAUDE.md`. Here:
 ## Layout
 - `index.html`, `assets/`: the home page, shared styles and `site.js` (header, dots, back to top). The header is copied in
   `index.html`, `winter/index.html` and `field-guide/index.html`; change all three. `assets/css/tokens.css` holds fonts and colors. Preview: launch entry `site`.
-- `block/`: the Co-Map street tool. `block/?embed` is the drawing alone, used to render stills.
+- `block/`: the Co-Map street tool, for any city address. `site.js` finds the block and its names, `ground.js` reads the city records.
+  `block/?embed` is the drawing alone, used to render stills.
   A spot's score is the heat a tree there removes over 30 years, with the best open spot on the block at 100.
   `block/method.html` explains it in six steps, each with data, assumptions and checks; full detail follows below them.
 - The home page carries results from the model; update them when the model changes:

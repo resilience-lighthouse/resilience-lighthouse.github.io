@@ -13,10 +13,17 @@
     <p id="msg" role="status"></p>
     <div id="load"><p class="name">West 134th Street, Harlem</p><progress id="bar" max="100" value="3" aria-label="Loading the street"></progress><p id="step" role="status">Opening the tool</p></div>
   </section>
-  <section id="panel" inert>
+  <section id="panel">
     <p class="home">A tool by <a href="/">Urban Resilience Lighthouse</a></p>
     <h1>Where should the next tree go?</h1>
-    <p>Tap a yellow dot to plant a tree. The bigger the dot, the more a tree there cools the sidewalk.</p>
+    <form id="find" role="search"><label for="q">Find your block</label>
+      <div class="ask"><input id="q" type="search" autocomplete="street-address" enterkeyhint="search" placeholder="Address in New York City"><button>Find</button></div>
+      <p id="found" role="status"></p><ul id="hits"></ul></form>
+    <p id="block"><b id="here"></b> <a id="reset" href="./" hidden>Back to West 134th Street, Harlem</a></p>
+    <div id="work" inert>
+    <p id="unchecked" hidden><b>Not yet checked in this neighborhood.</b> We compared the scores with a research model on four Harlem blocks only.</p>
+    <p id="tap">Tap a yellow dot to plant a tree. The bigger the dot, the more a tree there cools the sidewalk.</p>
+    <p id="none" hidden></p>
     <div id="now" aria-live="polite" hidden><span id="la"></span><p><strong id="a"></strong> <span id="ua"></span></p><i id="scale" aria-hidden="true"></i><span id="def"></span></div>
     <div class="grow"><label for="y"><output id="yo"></output></label>
       <input id="y" type="range" min="0" max="30" step="5" value="0" aria-label="Years from today">
@@ -34,15 +41,16 @@
     </details>
     <details><summary>What does the score mean?</summary>
       <p>It is the heat a tree takes off the sidewalk over its first 30 years, compared with the best open spot on this block. A spot already in shade scores low, because a new tree there has little sun left to block. Treat scores within 20 points of each other as a tie.</p>
-      <p>The score comes from a computer model of a very hot day, June 24, 2025. It has been checked against a research model, SOLWEIG. It has not been measured on the street yet.</p>
+      <p>The score comes from a computer model of a very hot day, June 24, 2025. It has been checked against a research model, SOLWEIG, on four Harlem blocks. It has not been measured on the street yet.</p>
       <p><a href="method.html">See how it works, step by step</a></p>
     </details>
+    </div>
   </section>
 </main>
 <article id="sheet" hidden>
   <div class="bar"><button id="back">Back to the street</button><button id="print" class="main">Print</button></div>
   <header><p id="where"></p><h1 id="sh"></h1><p id="ss"></p></header>
-  <div class="pair"><figure><img id="i0" alt=""><figcaption><b>Every open spot</b> larger dots cool more</figcaption></figure>
+  <div class="pair"><figure><img id="i0" alt=""><figcaption><b id="c0b">Every open spot</b> <span id="c0">larger dots cool more</span></figcaption></figure>
   <figure><img id="i1" alt=""><figcaption><b id="c1b"></b> <span id="c1"></span></figcaption></figure></div>
   <p class="key"><i></i><span>90°F or less</span><span>How hot the street feels</span><span>112°F or more</span></p>
   <div class="cols">
@@ -53,7 +61,7 @@
   <section class="how"><h2>The science behind these numbers</h2>
   <p><b>Measure.</b> Felt temperature is the Universal Thermal Climate Index (UTCI), which combines air temperature, humidity, wind and radiation [1]. Above 100°F it marks very strong heat stress. The model counts how many of those hours one tree would remove from the sidewalk, 8 am to 7 pm. The score adds those hours up over the tree's first 30 years and sets the best open spot on the block at 100.</p>
   <p><b>Method.</b> The model traces sun and shade on a 1 meter grid, adds up the heat a standing adult takes in, and converts it to UTCI. It is simplified from SOLWEIG, a research model [2, 3]. The new tree is a zelkova. It and the trees already there grow as street trees measured in Queens did [4].</p>
-  <p><b>Check.</b> We ran the full SOLWEIG model for one tree at 40 spots on four Harlem blocks. The two models agree on which spots do more (correlation 0.91). Felt temperature differs by 2.8°F (root mean square). Canopies were not part of the check, and nothing has been measured on the street yet.</p>
+  <p><b>Check.</b> We ran the full SOLWEIG model for one tree at 40 spots on four Harlem blocks. The two models agree on which spots do more (correlation 0.91). Felt temperature differs by 2.8°F (root mean square). Canopies were not part of the check, and nothing has been measured on the street yet. <b id="unchecked2" hidden>The model has not yet been checked in this neighborhood.</b></p>
   <p><b>Limits.</b> One very hot day, June 24, 2025. Open spots follow the Parks spacing rules for other trees and corners [5]; soil, hydrants, pipes, entrances and driveways are not in the model. A tree that is not cared for may grow slower or die.</p>
   <p><b>Data.</b> Buildings, sidewalks, roads: NYC Open Data. Trees: NYC Parks. Air temperature, humidity, wind: Central Park station. Sunlight: ERA5 through Open-Meteo.</p>
   <p class="cite">[1] Bröde et al. 2012, doi.org/10.1007/s00484-011-0454-1. [2] Lindberg et al. 2008, doi.org/10.1007/s00484-008-0162-7. [3] Lindberg and Grimmond 2011, doi.org/10.1007/s00704-010-0382-8. [4] McPherson et al. 2016, Urban Tree Database, doi.org/10.2737/RDS-2016-0005. [5] NYC Parks, Tree Planting Standards, 2008.</p>

@@ -14,7 +14,8 @@ export const WIND = 2.1; // m/s, mean of the station's readings from 10:51 am to
 
 const RAD = Math.PI / 180, SB = 5.67e-8;
 const GROUND = { albedo: .2, emis: .95, k: .37, t0: -3.41 }, WALL = { albedo: .2, emis: .9, k: .37, t0: -3.41 };
-const ABS_K = .7, ABS_L = .95, SIDE = .22, TOP = .06, PERSON = 1.1, STEP = 1;
+const ABS_K = .7, ABS_L = .95, SIDE = .22, TOP = .06, STEP = 1;
+export const PERSON = 1.1;
 export const LEAF = .03, FABRIC = .1; // share of direct sun let through
 const AZ = 32, EL = 6, REACH = 90;
 
@@ -29,17 +30,23 @@ export function sun(clock, d = DAY) {
 const NOON = sun(12.94).up, ALT_MAX = Math.asin(NOON) / RAD, SUNRISE = 5.42, HOTTEST = 16; // clock hours, EDT
 const excess = (m, clock) => Math.max(0, (m.k * ALT_MAX + m.t0) * Math.sin((clock - SUNRISE) / (HOTTEST - SUNRISE) * Math.PI / 2));
 
-// Roof heights on a 1 m grid covering [-hx, hx] by [-hy, hy] in plan.
-export function heightGrid(buildings, hx, hy) {
-  const w = Math.ceil(2 * hx / STEP), h = Math.ceil(2 * hy / STEP), z = new Float32Array(w * h);
-  for (const b of buildings) {
-    const xs = b.r[0].map(p => p[0]), ys = b.r[0].map(p => p[1]);
-    const i0 = Math.max(0, Math.floor((Math.min(...xs) + hx) / STEP)), i1 = Math.min(w - 1, Math.ceil((Math.max(...xs) + hx) / STEP));
-    const j0 = Math.max(0, Math.floor((Math.min(...ys) + hy) / STEP)), j1 = Math.min(h - 1, Math.ceil((Math.max(...ys) + hy) / STEP));
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++)
-      if (z[j * w + i] < b.h && inRings(b.r, -hx + (i + .5) * STEP, -hy + (j + .5) * STEP)) z[j * w + i] = b.h;
+// Marks every lattice point inside a shape, row by row: the same answer as inRings at each point, in far less time.
+// The lattice has w by h points, the first at (x0, y0), one metre apart.
+export function fill(rings, x0, y0, w, h, put) {
+  let lo = Infinity, hi = -Infinity; for (const [, y] of rings[0]) { lo = Math.min(lo, y); hi = Math.max(hi, y); }
+  for (let j = Math.max(0, Math.floor(lo - y0)), j1 = Math.min(h - 1, Math.ceil(hi - y0)); j <= j1; j++) {
+    const y = y0 + j, cross = [];
+    for (const r of rings) for (let i = 0, k = r.length - 1; i < r.length; k = i++)
+      if ((r[i][1] > y) !== (r[k][1] > y)) cross.push((r[k][0] - r[i][0]) * (y - r[i][1]) / (r[k][1] - r[i][1]) + r[i][0]);
+    cross.sort((a, b) => a - b);
+    for (let n = 0; n + 1 < cross.length; n += 2) for (let i = Math.max(0, Math.ceil(cross[n] - x0)); i < w && x0 + i < cross[n + 1]; i++) put(j * w + i);
   }
-  return { z, w, h, hx, hy, at(x, y) { const i = Math.floor((x + hx) / STEP), j = Math.floor((y + hy) / STEP); return i < 0 || j < 0 || i >= w || j >= h ? 0 : z[j * w + i]; } };
+}
+// Roof heights on a 1 m grid covering [-hx, hx] by [-hy, hy] in plan. top: the tallest roof.
+export function heightGrid(buildings, hx, hy) {
+  const w = Math.ceil(2 * hx / STEP), h = Math.ceil(2 * hy / STEP), z = new Float32Array(w * h); let top = 0;
+  for (const b of buildings) { top = Math.max(top, b.h); fill(b.r, -hx + .5, -hy + .5, w, h, n => { if (z[n] < b.h) z[n] = b.h; }); }
+  return { z, w, h, hx, hy, top, at(x, y) { const i = Math.floor((x + hx) / STEP), j = Math.floor((y + hy) / STEP); return i < 0 || j < 0 || i >= w || j >= h ? 0 : z[j * w + i]; } };
 }
 export function inRings(rings, x, y) {
   let c = false;
@@ -48,7 +55,7 @@ export function inRings(rings, x, y) {
   return c;
 }
 // Crowns are ellipsoids {x, y, z, r, rz}; canopies are flat rectangles {x, y, z, a, b}.
-function throughShade(s, x, y, z, dx, dy, dz) {
+export function throughShade(s, x, y, z, dx, dy, dz) {
   let t = 1;
   for (const o of s) {
     if (o.a) {
@@ -64,9 +71,14 @@ function throughShade(s, x, y, z, dx, dy, dz) {
   }
   return t;
 }
+// A ray stops at the edge of the grid, or once it is above every roof.
 function blocked(grid, x, y, z, dx, dy, dz) {
-  const flat = Math.hypot(dx, dy), ux = dx / flat, uy = dy / flat, rise = dz / flat;
-  for (let d = STEP; d < REACH; d += STEP) if (grid.at(x + ux * d, y + uy * d) > z + rise * d) return true;
+  const flat = Math.hypot(dx, dy), ux = dx / flat, uy = dy / flat, rise = dz / flat, { z: roof, w, h, hx, hy, top } = grid;
+  for (let d = STEP; d < REACH; d += STEP) {
+    const i = Math.floor((x + ux * d + hx) / STEP), j = Math.floor((y + uy * d + hy) / STEP), ray = z + rise * d;
+    if (i < 0 || j < 0 || i >= w || j >= h || ray > top) return false;
+    if (roof[j * w + i] > ray) return true;
+  }
   return false;
 }
 // Share of direct sun reaching a point at height z. dir is in plan axes: {x, y, up}.
@@ -77,8 +89,15 @@ export function sunlight(grid, shades, x, y, dir, z = PERSON) {
 // Shares of the sky dome, weighted for a horizontal surface: open sky, walls, and cover (leaves or fabric).
 // horizon: how high buildings rise in each direction, the slow part, worked out once per point.
 export function horizon(grid, x, y) {
-  const tops = new Float32Array(AZ);
-  for (let a = 0; a < AZ; a++) { const az = (a + .5) / AZ * 2 * Math.PI, ux = Math.cos(az), uy = Math.sin(az); for (let d = STEP; d < REACH; d += STEP) tops[a] = Math.max(tops[a], (grid.at(x + ux * d, y + uy * d) - PERSON) / d); }
+  const tops = new Float32Array(AZ), { z, w, h, hx, hy } = grid;
+  for (let a = 0; a < AZ; a++) {
+    const az = (a + .5) / AZ * 2 * Math.PI, ux = Math.cos(az), uy = Math.sin(az); let top = 0;
+    for (let d = STEP; d < REACH; d += STEP) {
+      const i = Math.floor((x + ux * d + hx) / STEP), j = Math.floor((y + uy * d + hy) / STEP); if (i < 0 || j < 0 || i >= w || j >= h) break;
+      const t = (z[j * w + i] - PERSON) / d; if (t > top) top = t;
+    }
+    tops[a] = top;
+  }
   return tops;
 }
 export function sky(grid, shades, x, y, tops = horizon(grid, x, y)) {

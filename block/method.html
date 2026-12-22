@@ -8,9 +8,10 @@
 <h1>How we know which spot is best</h1>
 <p class="lead">Six steps lead from city records to a score. Open a step to see its data, what it assumes and how we checked it.</p>
 <p>These are model estimates. Nothing has been measured on the street yet, so use the scores to choose between spots.</p>
+<p>The tool works for any address in New York City. We have checked it against a research model on four blocks in Harlem. Everywhere else the page says “Not yet checked in this neighborhood.”</p>
 <ol class="flow">
 <li><details><summary><span>1</span><b>What is on the street?</b><em>Buildings, trees, sidewalks and roads, drawn from city records.</em></summary>
-<dl><dt>Data</dt><dd>NYC Open Data building outlines and roof heights, sidewalks and roads. NYC Parks tree records with species and trunk size. All read live.</dd><dt>We assume</dt><dd>The ground is flat, and tree crowns are simple rounded shapes.</dd><dt>How we checked</dt><dd>Crown sizes come from trees the U.S. Forest Service measured in Queens. The drawing has not been compared with a site survey.</dd></dl></details></li>
+<dl><dt>Data</dt><dd>NYC Open Data building outlines and roof heights, sidewalks and roads. NYC Parks tree records with species and trunk size. The city’s street centerline finds the block between two corners. All read live.</dd><dt>We assume</dt><dd>The ground is flat, and tree crowns are simple rounded shapes.</dd><dt>How we checked</dt><dd>Crown sizes come from trees the U.S. Forest Service measured in Queens. The drawing has not been compared with a site survey.</dd></dl></details></li>
 <li><details><summary><span>2</span><b>Where can a tree go?</b><em>Four yes or no questions decide. Every spot that passes becomes a yellow dot.</em></summary>
 <dl><dt>Data</dt><dd>Sidewalk, road and tree positions from step 1.</dd><dd class="gate"><b>At the curb?</b><b>25 feet from other trees?</b><b>30 feet from the corner?</b><b>Sidewalk 10 feet wide?</b><i>Open spot</i></dd><dt>We assume</dt><dd>Hydrants, pipes, entrances and driveways are not in the records we use, so NYC Parks may rule out a spot.</dd><dt>How we checked</dt><dd>The distances are the city’s own planting standards.</dd></dl></details></li>
 <li><details><summary><span>3</span><b>How hot does each spot feel?</b><em>The model follows the sun hour by hour and works out what a person standing there would feel.</em></summary>
@@ -37,6 +38,14 @@
 <li><b>Score.</b> The model does this for the new tree today and after 10, 20 and 30 years, and adds the results up over 30 years. The years between are filled in on a straight line. The best open spot on the block is set to 100. A tree is scored against the trees already there and any other trees you have added. A canopy is counted as if it stayed up for all 30 years.</li>
 </ol>
 
+<h2>Which block you see</h2>
+<p>The address goes to GeoSearch, the address service of the NYC Department of City Planning. The street it stands on is followed in the city’s centerline map in both directions until another street meets it. Only the two curbs between those corners get scores. Buildings up to 130 meters past the drawing are loaded because they cast shade on it. A block longer than 320 meters is cut to the part around the address.</p>
+<p>The page opens on the east end of West 134th Street with the corner of Adam Clayton Powell Jr. Boulevard, 180 meters long, where spots on both streets are scored together. An address farther west on that street shows its whole block, so the scores there have a different best spot.</p>
+<p>A score compares spots on one block. A score of 100 on a street in deep shade can stand for very little cooling, and the page says so when the best spot removes less than a quarter of the heat that the best spot on West 134th Street does.</p>
+
+<h2>How the page stays fast</h2>
+<p>Every open spot is worked out in full. New trees of the same age have the same crown, so at a given hour their shadows have the same shape. The page works out that shape once and counts, for each spot, the hot hours that lie under it. At six test places in five boroughs, with up to 461 open spots, this gives the same number for every spot as working out each tree on its own.</p>
+
 <h2>Which spots count as open</h2>
 <p>A spot is open when it is at the curb, at least 25 feet from another street tree and 30 feet from the crossing street, on a sidewalk at least 10 feet wide. The distances follow the Tree Planting Standards of NYC Parks [6]. Hydrants, pipes, street lights, entrances, bus stops and driveways are not in the model, so Parks may rule out a spot the page shows.</p>
 
@@ -57,6 +66,9 @@
 <tr><td>Street trees, species and trunk diameter</td><td>NYC Parks, Forestry Tree Points (<a href="https://data.cityofnewyork.us/d/hn5i-inap">hn5i-inap</a>), read live</td></tr>
 <tr><td>Crown width and height from trunk diameter</td><td>U.S. Forest Service Urban Tree Database, trees measured in Queens [5]</td></tr>
 <tr><td>Sidewalks and roads</td><td>NYC Planimetric Database (<a href="https://data.cityofnewyork.us/d/52n9-sdep">52n9-sdep</a>, <a href="https://data.cityofnewyork.us/d/i36f-5ih7">i36f-5ih7</a>), read live</td></tr>
+<tr><td>Streets, corners and street names</td><td>NYC Open Data, Centerline (<a href="https://data.cityofnewyork.us/d/inkn-q76z">inkn-q76z</a>), read live</td></tr>
+<tr><td>Address search</td><td>NYC Department of City Planning, <a href="https://geosearch.planninglabs.nyc">GeoSearch</a></td></tr>
+<tr><td>Community district</td><td>NYC Open Data, Community Districts (<a href="https://data.cityofnewyork.us/d/5crt-au7u">5crt-au7u</a>), read live</td></tr>
 <tr><td>Air temperature and humidity</td><td>Central Park station (KNYC), hourly, June 24, 2025, from the Iowa Environmental Mesonet</td></tr>
 <tr><td>Wind</td><td>The same station's daytime average, 2.1 m/s, for every hour</td></tr>
 <tr><td>Direct and diffuse sunlight, W/m²</td><td>ERA5 reanalysis through Open-Meteo, hourly, June 24, 2025</td></tr>
@@ -103,11 +115,14 @@
 
 <h2>What it leaves out</h2>
 <ul>
+<li><b>Other neighborhoods.</b> The comparison with SOLWEIG covers four Harlem blocks. Streets with towers, wide avenues or low houses have not been compared yet.</li>
+<li><b>Far shadows.</b> A building shades a spot from up to 90 meters away. Towers cast longer shadows in the morning and evening, so streets near them are cooler at those hours than shown.</li>
+<li><b>Elevated tracks and bridges.</b> The four city records behind the drawing hold buildings, trees, sidewalks and roads. The shade of elevated trains and bridges is missing, so scores under or beside them are too high.</li>
 <li><b>One day.</b> All results are for the weather of June 24, 2025, when Central Park reached 99°F, also for years to come. The comparison covers that day only.</li>
-<li><b>Air and wind.</b> Air temperature, humidity and wind come from Central Park and do not change from block to block or under trees. Trees also slow the wind and release moisture.</li>
+<li><b>Air and wind.</b> Air temperature, humidity and wind come from Central Park for the whole city, also near the sea, and do not change from block to block or under trees. Trees also slow the wind and release moisture.</li>
 <li><b>Soil.</b> The ranking counts shade only. Soil, the size of the tree pit and pipes below decide whether a tree thrives, and need a check on site.</li>
 <li><b>Tree life.</b> Every new tree is assumed to live and grow at the average rate. Trees already there keep growing as well, and none dies or is removed. Crowns are simple ellipsoids.</li>
-<li><b>Ground.</b> All paving is treated as concrete and the ground as flat. Asphalt in the road gets hotter than shown.</li>
+<li><b>Ground.</b> All paving is treated as concrete and the ground as flat, also on hills. Asphalt in the road gets hotter than shown.</li>
 <li><b>Walls.</b> Every wall is treated as half sunlit.</li>
 <li><b>Canopies.</b> Fabric is assumed to let 10 percent of the sun through. Canopies were not part of the comparison.</li>
 </ul>
@@ -122,6 +137,6 @@
 <li>McPherson, E. G., van Doorn, N. S., and Peper, P. J. (2016). Urban Tree Database. U.S. Forest Service Research Data Archive. <a href="https://doi.org/10.2737/RDS-2016-0005">doi.org/10.2737/RDS-2016-0005</a></li>
 <li>City of New York Parks &amp; Recreation (2008). <a href="https://www.nycgovparks.org/permits/trees/standards.pdf">Tree Planting Standards</a>.</li>
 </ol>
-<p>The UTCI formula in the code comes from jsthermalcomfort (MIT License). The model's code is in <a href="heat.js">heat.js</a>, tree growth in <a href="grow.js">grow.js</a>, and the ranking of spots in <a href="place.js">place.js</a>. Updated December 22, 2026.</p>
+<p>The UTCI formula in the code comes from jsthermalcomfort (MIT License). The model's code is in <a href="heat.js">heat.js</a>, tree growth in <a href="grow.js">grow.js</a>, the ranking of spots in <a href="place.js">place.js</a>, the reading of city records in <a href="ground.js">ground.js</a>, and the search for the block in <a href="site.js">site.js</a>. Updated December 22, 2026.</p>
 </main>
 </html>
