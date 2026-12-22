@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How the block heat model works</title>
+<link rel="stylesheet" href="style.css">
+<main id="method">
+<p><a href="./">Back to the street</a></p>
+<h1>How we know which spot is best</h1>
+<p class="lead">Six steps lead from city records to a score. Open a step to see its data, what it assumes and how we checked it.</p>
+<p>These are model estimates. Nothing has been measured on the street yet, so use the scores to choose between spots.</p>
+<ol class="flow">
+<li><details><summary><span>1</span><b>What is on the street?</b><em>Buildings, trees, sidewalks and roads, drawn from city records.</em></summary>
+<dl><dt>Data</dt><dd>NYC Open Data building outlines and roof heights, sidewalks and roads. NYC Parks tree records with species and trunk size. All read live.</dd><dt>We assume</dt><dd>The ground is flat, and tree crowns are simple rounded shapes.</dd><dt>How we checked</dt><dd>Crown sizes come from trees the U.S. Forest Service measured in Queens. The drawing has not been compared with a site survey.</dd></dl></details></li>
+<li><details><summary><span>2</span><b>Where can a tree go?</b><em>Four yes or no questions decide. Every spot that passes becomes a yellow dot.</em></summary>
+<dl><dt>Data</dt><dd>Sidewalk, road and tree positions from step 1.</dd><dd class="gate"><b>At the curb?</b><b>25 feet from other trees?</b><b>30 feet from the corner?</b><b>Sidewalk 10 feet wide?</b><i>Open spot</i></dd><dt>We assume</dt><dd>Hydrants, pipes, entrances and driveways are not in the records we use, so NYC Parks may rule out a spot.</dd><dt>How we checked</dt><dd>The distances are the city’s own planting standards.</dd></dl></details></li>
+<li><details><summary><span>3</span><b>How hot does each spot feel?</b><em>The model follows the sun hour by hour and works out what a person standing there would feel.</em></summary>
+<dl><dt>Data</dt><dd>Air temperature and humidity at Central Park and sunlight from ERA5, for June 24, 2025, 8 am to 7 pm.</dd><dt>We assume</dt><dd>One very hot day stands for hot days in general. Air and wind are the same on the whole block.</dd><dt>How we checked</dt><dd>Compared with the research model SOLWEIG at 26,594 points on four Harlem blocks. The typical difference is 2.8°F.</dd></dl></details></li>
+<li><details><summary><span>4</span><b>How do the trees grow?</b><em>The new tree and the trees already there get bigger together, over 30 years.</em></summary>
+<dl><dt>Data</dt><dd>Growth equations the U.S. Forest Service fitted to street trees in Queens.</dd><dt>We assume</dt><dd>Every tree lives and grows at the average rate. The new tree is a zelkova, a common street tree.</dd><dt>How we checked</dt><dd>City records of trees planted since 2016 show trunks within a tenth of an inch of the equations. That covers the first ten years. Growth after that rests on the equations alone.</dd></dl></details></li>
+<li><details><summary><span>5</span><b>What does one new tree change?</b><em>We add one tree at a spot and count the hours above 100°F it takes off the sidewalk.</em></summary>
+<dl><dt>Data</dt><dd>The results of steps 3 and 4, today and after 10, 20 and 30 years.</dd><dt>We assume</dt><dd>Only shade counts. Cooling from moisture in the leaves is left out.</dd><dt>How we checked</dt><dd>The research model SOLWEIG ran the same trees at 40 spots.</dd></dl></details></li>
+<li><details><summary><span>6</span><b>What is the score?</b><em>The best open spot on the block gets 100. Every other spot is measured against it.</em></summary>
+<dl><dt>Data</dt><dd>Heat removed over the first 30 years, from step 5.</dd><dt>We assume</dt><dd>A hot hour counts the same in every year and on every piece of sidewalk.</dd><dt>How we checked</dt><dd>At 40 spots on four blocks, scores from the two models rise and fall together (correlation 0.91, leaving out each block’s best spot, which is 100 in both) and typically differ by 11 points.</dd></dl></details></li>
+</ol>
+
+<h1 class="deep">Full method</h1>
+<p>The model runs in the browser and is a simplified version of SOLWEIG, a research model of outdoor radiation developed at the University of Gothenburg.</p>
+
+<h2>What it calculates</h2>
+<p>The result is the Universal Thermal Climate Index (UTCI), a published measure of outdoor heat stress [1]. It turns air temperature, humidity, wind and radiation into one felt temperature. Above 38°C (100°F) it marks very strong heat stress.</p>
+<ol>
+<li><b>Sun position.</b> Worked out for each hour from the date and place, with published NOAA formulas.</li>
+<li><b>Shade and open sky.</b> City building outlines are raised to their measured roof heights on a 1 meter grid. From each point on the street, at 1.1 meters above the ground, the model checks whether a building, a tree crown or a canopy blocks the sun, and how much of the sky is open in 192 directions.</li>
+<li><b>Heat reaching the body.</b> Direct sun, light from the sky, light reflected by paving and walls, and heat given off by the sky, paving, walls and leaves are added for a standing adult. This gives the mean radiant temperature. The method follows SOLWEIG [2, 3] in simplified form.</li>
+<li><b>Felt temperature.</b> Mean radiant temperature, air temperature, humidity and wind go into the UTCI formula.</li>
+<li><b>Sidewalk heat.</b> For every square meter of sidewalk, the model counts the hours above 38°C between 8 am and 7 pm. The heat a tree removes is the number of those hours that disappear when it is added.</li>
+<li><b>Score.</b> The model does this for the new tree today and after 10, 20 and 30 years, and adds the results up over 30 years. The years between are filled in on a straight line. The best open spot on the block is set to 100. A tree is scored against the trees already there and any other trees you have added. A canopy is counted as if it stayed up for all 30 years.</li>
+</ol>
+
+<h2>Which spots count as open</h2>
+<p>A spot is open when it is at the curb, at least 25 feet from another street tree and 30 feet from the crossing street, on a sidewalk at least 10 feet wide. The distances follow the Tree Planting Standards of NYC Parks [6]. Hydrants, pipes, street lights, entrances, bus stops and driveways are not in the model, so Parks may rule out a spot the page shows.</p>
+
+<h2>How fast the trees grow</h2>
+<p>The new tree is a zelkova, a common street tree. Its size follows equations the U.S. Forest Service fitted to street trees measured in Queens [5].</p>
+<div class="scroll"><table class="num">
+<thead><tr><th>Years after planting</th><th>0</th><th>10</th><th>20</th><th>30</th></tr></thead><tbody>
+<tr><td>Trunk diameter, inches</td><td>2.8</td><td>6.1</td><td>11.3</td><td>16.5</td></tr>
+<tr><td>Crown width, feet</td><td>10</td><td>20</td><td>31</td><td>40</td></tr>
+</tbody></table></div>
+<p>The trees already on the block grow too, each along the curve for its species from the trunk size in city records today. As they spread, they shade more of the sidewalk and leave less for a new tree to add.</p>
+<p>City records agree for the first ten years: street trees planted in 2016, 2018, 2020 and 2022 and inspected since 2025 have median trunks of 6, 5, 4 and 3 inches. The equations give 6.1, 5.0, 4.0 and 2.9.</p>
+
+<h2>Where the data comes from</h2>
+<div class="scroll"><table>
+<thead><tr><th>Input</th><th>Source</th></tr></thead><tbody>
+<tr><td>Building outlines and roof heights</td><td>NYC Open Data, Building Footprints (<a href="https://data.cityofnewyork.us/d/5zhs-2jue">5zhs-2jue</a>), read live</td></tr>
+<tr><td>Street trees, species and trunk diameter</td><td>NYC Parks, Forestry Tree Points (<a href="https://data.cityofnewyork.us/d/hn5i-inap">hn5i-inap</a>), read live</td></tr>
+<tr><td>Crown width and height from trunk diameter</td><td>U.S. Forest Service Urban Tree Database, trees measured in Queens [5]</td></tr>
+<tr><td>Sidewalks and roads</td><td>NYC Planimetric Database (<a href="https://data.cityofnewyork.us/d/52n9-sdep">52n9-sdep</a>, <a href="https://data.cityofnewyork.us/d/i36f-5ih7">i36f-5ih7</a>), read live</td></tr>
+<tr><td>Air temperature and humidity</td><td>Central Park station (KNYC), hourly, June 24, 2025, from the Iowa Environmental Mesonet</td></tr>
+<tr><td>Wind</td><td>The same station's daytime average, 2.1 m/s, for every hour</td></tr>
+<tr><td>Direct and diffuse sunlight, W/m²</td><td>ERA5 reanalysis through Open-Meteo, hourly, June 24, 2025</td></tr>
+<tr><td>Reflectivity and heating of paving and walls</td><td>SOLWEIG's published values for concrete paving and walls</td></tr>
+<tr><td>Sun passing through leaves</td><td>3 percent, SOLWEIG's value for trees in leaf; measurements are in [4]</td></tr>
+</tbody></table></div>
+
+<h2>How it compares with SOLWEIG</h2>
+<h3>Which spot is better</h3>
+<p>On each of four blocks we placed one tree at ten spots, from the best score to the lowest, and ran the full SOLWEIG model for each spot today and after 10, 20 and 30 years. In each model, the first spot is set to 100.</p>
+<div class="scroll"><table class="num">
+<thead><tr><th>Area around</th><th>This page</th><th>SOLWEIG</th><th>Correlation</th></tr></thead><tbody>
+<tr><td>West 134th Street</td><td>100, 93, 66, 56, 38, 35, 33, 29, 19, 3</td><td>100, 91, 63, 46, 26, 21, 26, 25, 19, 4</td><td>0.99</td></tr>
+<tr><td>West 126th Street</td><td>100, 57, 41, 37, 36, 34, 33, 32, 31, 28</td><td>100, 56, 38, 44, 46, 47, 46, 57, 44, 47</td><td>0.92</td></tr>
+<tr><td>Adam Clayton Powell Jr. Plaza</td><td>100, 94, 72, 57, 49, 42, 40, 36, 30, 16</td><td>100, 109, 74, 77, 57, 50, 50, 54, 34, 15</td><td>0.97</td></tr>
+<tr><td>A. Philip Randolph Square</td><td>100, 98, 89, 42, 35, 34, 32, 29, 22, 16</td><td>100, 91, 85, 38, 48, 50, 49, 43, 22, 11</td><td>0.96</td></tr>
+</tbody></table></div>
+<p>When two spots are 20 points or more apart here, SOLWEIG puts them in the same order in 98 of 99 pairs. When they are closer, the order differs in 31 of 81 pairs, so treat them as a tie. On West 126th Street the models agree on the two best spots, and the order of the other eight does not agree.</p>
+<h3>The two trees on the home page</h3>
+<p>The tree in the sun scores 65 and the tree in the shade 12. Buildings shade the second tree’s spot all afternoon. Over 30 years the first removes 5.3 times as much heat as the second in our model and 3.7 times in SOLWEIG. The home page says more than three times, which holds in both. The gap narrows with time, as the tree in the shade grows. Numbers are hours above 38°C removed in one day, added up over every square meter of sidewalk.</p>
+<div class="scroll"><table class="num">
+<thead><tr><th>Years after planting</th><th>0</th><th>10</th><th>20</th><th>30</th></tr></thead><tbody>
+<tr><td>In the sun, this page</td><td>77</td><td>159</td><td>189</td><td>216</td></tr>
+<tr><td>In the shade, this page</td><td>3</td><td>11</td><td>41</td><td>80</td></tr>
+<tr><td>In the sun, SOLWEIG</td><td>63</td><td>132</td><td>161</td><td>168</td></tr>
+<tr><td>In the shade, SOLWEIG</td><td>4</td><td>7</td><td>49</td><td>103</td></tr>
+</tbody></table></div>
+
+<h3>Felt temperature, square meter by square meter</h3>
+<p>We gave the same buildings, trees, sun and weather to the full SOLWEIG model (UMEP-dev release 0.1.0b106) and compared every square meter of street and sidewalk for each hour from 8 am to 7 pm: 26,594 points on four blocks, 319,128 pairs. Our model was not adjusted to match.</p>
+<div class="scroll"><table>
+<thead><tr><th>Area around</th><th>Points</th><th>Typical difference (RMSE)</th><th>Average difference</th><th>Same answer on sun or shade</th></tr></thead><tbody>
+<tr><td>West 134th Street</td><td>4,947</td><td>2.7°F</td><td>+1.1°F</td><td>92%</td></tr>
+<tr><td>West 126th Street</td><td>6,490</td><td>2.9°F</td><td>+1.3°F</td><td>92%</td></tr>
+<tr><td>Adam Clayton Powell Jr. Plaza</td><td>8,033</td><td>2.8°F</td><td>+1.2°F</td><td>93%</td></tr>
+<tr><td>A. Philip Randolph Square</td><td>7,124</td><td>2.7°F</td><td>+1.5°F</td><td>94%</td></tr>
+<tr><th>All four</th><th>26,594</th><th>2.8°F</th><th>+1.3°F</th><th>93%</th></tr>
+</tbody></table></div>
+<ul>
+<li>Our model reads slightly hot, by 1.3°F on average.</li>
+<li>Where both models agree on sun or shade, the typical difference falls to 1.3°F. Most of the rest sits at the edges of shadows. SOLWEIG looks for shade at ground level, and our model looks at the height of the body.</li>
+<li>Mean radiant temperature, the step before felt temperature, differs by 6.4°C (RMSE), or 3.0°C where both agree on sun or shade.</li>
+</ul>
+
+<h2>What it leaves out</h2>
+<ul>
+<li><b>One day.</b> All results are for the weather of June 24, 2025, when Central Park reached 99°F, also for years to come. The comparison covers that day only.</li>
+<li><b>Air and wind.</b> Air temperature, humidity and wind come from Central Park and do not change from block to block or under trees. Trees also slow the wind and release moisture.</li>
+<li><b>Soil.</b> The ranking counts shade only. Soil, the size of the tree pit and pipes below decide whether a tree thrives, and need a check on site.</li>
+<li><b>Tree life.</b> Every new tree is assumed to live and grow at the average rate. Trees already there keep growing as well, and none dies or is removed. Crowns are simple ellipsoids.</li>
+<li><b>Ground.</b> All paving is treated as concrete and the ground as flat. Asphalt in the road gets hotter than shown.</li>
+<li><b>Walls.</b> Every wall is treated as half sunlit.</li>
+<li><b>Canopies.</b> Fabric is assumed to let 10 percent of the sun through. Canopies were not part of the comparison.</li>
+</ul>
+<p>SOLWEIG is a model too. Its authors reported a typical error of 4.8°C in mean radiant temperature against measurements in Gothenburg [2]. The next step is to measure on the street in Harlem.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>Bröde, P., et al. (2012). Deriving the operational procedure for the Universal Thermal Climate Index (UTCI). <i>International Journal of Biometeorology</i> 56, 481–494. <a href="https://doi.org/10.1007/s00484-011-0454-1">doi.org/10.1007/s00484-011-0454-1</a></li>
+<li>Lindberg, F., Holmer, B., and Thorsson, S. (2008). SOLWEIG 1.0: Modelling spatial variations of 3D radiant fluxes and mean radiant temperature in complex urban settings. <i>International Journal of Biometeorology</i> 52, 697–713. <a href="https://doi.org/10.1007/s00484-008-0162-7">doi.org/10.1007/s00484-008-0162-7</a></li>
+<li>Lindberg, F., and Grimmond, C. S. B. (2011). The influence of vegetation and building morphology on shadow patterns and mean radiant temperatures in urban areas: model development and evaluation. <i>Theoretical and Applied Climatology</i> 105, 311–323. <a href="https://doi.org/10.1007/s00704-010-0382-8">doi.org/10.1007/s00704-010-0382-8</a></li>
+<li>Konarska, J., et al. (2014). Transmissivity of solar radiation through crowns of single urban trees: application for outdoor thermal comfort modelling. <i>Theoretical and Applied Climatology</i> 117, 363–376. <a href="https://doi.org/10.1007/s00704-013-1000-3">doi.org/10.1007/s00704-013-1000-3</a></li>
+<li>McPherson, E. G., van Doorn, N. S., and Peper, P. J. (2016). Urban Tree Database. U.S. Forest Service Research Data Archive. <a href="https://doi.org/10.2737/RDS-2016-0005">doi.org/10.2737/RDS-2016-0005</a></li>
+<li>City of New York Parks &amp; Recreation (2008). <a href="https://www.nycgovparks.org/permits/trees/standards.pdf">Tree Planting Standards</a>.</li>
+</ol>
+<p>The UTCI formula in the code comes from jsthermalcomfort (MIT License). The model's code is in <a href="heat.js">heat.js</a>, tree growth in <a href="grow.js">grow.js</a>, and the ranking of spots in <a href="place.js">place.js</a>. Updated December 22, 2026.</p>
+</main>
+</html>

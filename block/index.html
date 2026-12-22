@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where should the next tree go? West 134th Street, Harlem</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<main id="app">
+  <section id="view" aria-label="Drawing of the block">
+    <canvas id="c" aria-label="Axonometric of West 134th Street, colored by felt temperature"></canvas>
+    <div id="legend"><b>How hot it feels, °F</b><i></i><span><em>90</em><em>100</em><em>110</em></span></div>
+    <div id="north" aria-label="North arrow"><svg viewBox="-20 -20 40 40" width="40" height="40"><path d="M0-15 6 9 0 5-6 9Z"/></svg>N</div>
+    <div id="best-spot" hidden><span>Best spot: 100</span></div>
+    <p id="msg" role="status">Drawing the street from city data</p>
+  </section>
+  <section id="panel">
+    <a class="home" href="/">Urban Resilience Lighthouse</a>
+    <h1>Where should the next tree go?</h1>
+    <p>Tap a yellow dot to plant a tree. The bigger the dot, the more a tree there cools the sidewalk.</p>
+    <div id="now" aria-live="polite" hidden><span id="la"></span><p><strong id="a"></strong> <span id="ua"></span></p><i id="scale" aria-hidden="true"></i><span id="def"></span></div>
+    <div class="grow"><label for="y"><output id="yo"></output></label>
+      <input id="y" type="range" min="0" max="30" step="5" value="0" aria-label="Years from today">
+      <div class="ticks" aria-hidden="true"><span>Today</span><span>10</span><span>20</span><span>30 years</span></div></div>
+    <button id="page" class="main">Make a one-page request</button>
+    <div class="row"><button id="best">Plant the best spot</button><button id="clear">Start over</button></div>
+    <details><summary>More tools</summary>
+      <label for="t">Time of day: <output id="to"></output></label>
+      <input id="t" type="range" min="8" max="19" step="1" value="15">
+      <fieldset id="tools"><legend>Tap the street to add</legend>
+        <label><input type="radio" name="k" value="t" checked> A tree, on a yellow dot</label>
+        <label><input type="radio" name="k" value="c"> A shade canopy, on any sidewalk</label>
+      </fieldset>
+      <div class="row"><button id="undo">Undo</button><button id="toggle" aria-pressed="false"></button><button id="link">Copy link</button></div>
+    </details>
+    <details><summary>What does the score mean?</summary>
+      <p>It is the heat a tree takes off the sidewalk over its first 30 years, compared with the best open spot on this block. A spot already in shade scores low, because a new tree there has little sun left to block. Treat scores within 20 points of each other as a tie.</p>
+      <p>The score comes from a computer model of a very hot day, June 24, 2025. It has been checked against a research model, SOLWEIG. It has not been measured on the street yet.</p>
+      <p><a href="method.html">See how it works, step by step</a></p>
+    </details>
+  </section>
+</main>
+<article id="sheet" hidden>
+  <div class="bar"><button id="back">Back to the street</button><button id="print" class="main">Print</button></div>
+  <header><p id="where"></p><h1 id="sh"></h1><p id="ss"></p></header>
+  <div class="pair"><figure><img id="i0" alt=""><figcaption><b>Every open spot</b> larger dots cool more</figcaption></figure>
+  <figure><img id="i1" alt=""><figcaption><b id="c1b"></b> <span id="c1"></span></figcaption></figure></div>
+  <p class="key"><i></i><span>90°F or less</span><span>How hot the street feels</span><span>112°F or more</span></p>
+  <div class="cols">
+    <section><h2>Heat a tree takes off the sidewalk</h2><table><thead><tr><td></td><th scope="col" id="thc">This spot</th><th scope="col" id="thb">Best spot</th></tr></thead><tbody id="tb"></tbody></table>
+    <p class="unit">Hours above 100°F removed in one very hot day, added up over every square meter of sidewalk.</p></section>
+    <section><h2>What we are asking for</h2><p id="ask"></p><h2>Who to ask</h2><p id="who"></p></section>
+  </div>
+  <section class="how"><h2>The science behind these numbers</h2>
+  <p><b>Measure.</b> Felt temperature is the Universal Thermal Climate Index (UTCI), which combines air temperature, humidity, wind and radiation [1]. Above 100°F it marks very strong heat stress. The model counts how many of those hours one tree would remove from the sidewalk, 8 am to 7 pm. The score adds those hours up over the tree's first 30 years and sets the best open spot on the block at 100.</p>
+  <p><b>Method.</b> The model traces sun and shade on a 1 meter grid, adds up the heat a standing adult takes in, and converts it to UTCI. It is simplified from SOLWEIG, a research model [2, 3]. The new tree is a zelkova. It and the trees already there grow as street trees measured in Queens did [4].</p>
+  <p><b>Check.</b> We ran the full SOLWEIG model for one tree at 40 spots on four Harlem blocks. The two models agree on which spots do more (correlation 0.91). Felt temperature differs by 2.8°F (root mean square). Canopies were not part of the check, and nothing has been measured on the street yet.</p>
+  <p><b>Limits.</b> One very hot day, June 24, 2025. Open spots follow the Parks spacing rules for other trees and corners [5]; soil, hydrants, pipes, entrances and driveways are not in the model. A tree that is not cared for may grow slower or die.</p>
+  <p><b>Data.</b> Buildings, sidewalks, roads: NYC Open Data. Trees: NYC Parks. Air temperature, humidity, wind: Central Park station. Sunlight: ERA5 through Open-Meteo.</p>
+  <p class="cite">[1] Bröde et al. 2012, doi.org/10.1007/s00484-011-0454-1. [2] Lindberg et al. 2008, doi.org/10.1007/s00484-008-0162-7. [3] Lindberg and Grimmond 2011, doi.org/10.1007/s00704-010-0382-8. [4] McPherson et al. 2016, Urban Tree Database, doi.org/10.2737/RDS-2016-0005. [5] NYC Parks, Tree Planting Standards, 2008.</p>
+  <p class="cite">Urban Resilience Lighthouse, City College of New York. <span id="full"></span></p></section>
+</article>
+<script type="module" src="app.js"></script>
+</html>

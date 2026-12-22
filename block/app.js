@@ -1,0 +1,293 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { tree, formOf } from './tree.js';
+import { DAY, WEATHER, sun, heightGrid, inRings, sunlight, sky, horizon, felt, toF } from './heat.js';
+import { crownOf, later } from './grow.js';
+import { street as survey, newTree } from './place.js';
+
+const $ = id => document.getElementById(id), RAD = Math.PI / 180;
+const ROT = 29 * RAD, HX = 90, HY = 48, FAR = 95; // the drawn frame, and the margin whose buildings still cast shade into it
+const KX = 111320 * Math.cos(DAY.lat * RAD), KY = 110574;
+const plan = ([lon, lat]) => { const e = (lon - DAY.lon) * KX, n = (lat - DAY.lat) * KY; return [e * Math.cos(ROT) - n * Math.sin(ROT), e * Math.sin(ROT) + n * Math.cos(ROT)]; };
+const within = (x, y, m = 0) => Math.abs(x) <= HX + m && Math.abs(y) <= HY + m;
+const KINDS = { t: ['tree', 'trees'], c: ['shade canopy', 'shade canopies'] }, CANOPY = { a: 3, b: 1.5, z: 3 };
+// ?embed: the drawing alone, on a clear background, driven by the page around it through window.block.
+const EMBED = new URLSearchParams(location.search).has('embed');
+if (EMBED) document.documentElement.classList.add('embed');
+const say = m => { $('msg').textContent = m; };
+
+async function soda(id, where) {
+  const r = await fetch(`https://data.cityofnewyork.us/resource/${id}.json?` + new URLSearchParams({ $where: where, $limit: 5000 }));
+  if (!r.ok) throw new Error(`NYC Open Data answered ${r.status}`);
+  return r.json();
+}
+const rings = poly => poly.map(r => r.map(plan));
+async function load() {
+  const d = .0024, box = [[-d, -d], [d, -d], [d, d], [-d, d], [-d, -d]].map(([x, y]) => `${DAY.lon + x} ${DAY.lat + y}`).join(',');
+  const hit = `intersects(the_geom,'POLYGON((${box}))')`;
+  const [B, T, W, R] = await Promise.all([soda('5zhs-2jue', hit), soda('hn5i-inap', `within_circle(location,${DAY.lat},${DAY.lon},230)`), soda('52n9-sdep', hit), soda('i36f-5ih7', hit)]);
+  const polys = (rows, f) => rows.flatMap(x => x.the_geom.coordinates.map(p => f(rings(p), x)));
+  return {
+    buildings: polys(B.filter(b => b.height_roof), (r, b) => ({ r, h: b.height_roof * .3048, x: r[0].reduce((s, p) => s + p[0], 0) / r[0].length, y: r[0].reduce((s, p) => s + p[1], 0) / r[0].length })).filter(b => within(b.x, b.y, FAR)),
+    trees: T.filter(t => t.tpstructure === 'Full' && +t.dbh > 0).map(t => {
+      const [x, y] = plan(t.geometry.match(/-?[\d.]+/g).map(Number));
+      return { x, y, sp: t.genusspecies, cm: t.dbh * 2.54, form: formOf(t.genusspecies) };
+    }).filter(t => within(t.x, t.y, 45)),
+    walks: polys(W, r => r), roads: polys(R, r => r),
+  };
+}
+
+let D;
+try { D = await load(); } catch (e) { say('City data did not load. Reload the page to try again.'); throw e; }
+const grid = heightGrid(D.buildings, HX + FAR, HY + FAR);
+const boxes = new Map(); // each outline's bounds, so most points skip the full test
+const bounds = r => { if (!boxes.has(r)) { const a = r[0].map(p => p[0]), b = r[0].map(p => p[1]); boxes.set(r, [Math.min(...a), Math.max(...a), Math.min(...b), Math.max(...b)]); } return boxes.get(r); };
+const inAny = (ps, x, y) => ps.some(r => { const [a, b, c, d] = bounds(r); return x >= a && x <= b && y >= c && y <= d && inRings(r, x, y); });
+const kindAt = (x, y) => grid.at(x, y) > 0 ? 0 : inAny(D.roads, x, y) ? 1 : inAny(D.walks, x, y) ? 2 : 0;
+
+// ---------- the state: everything a shared link carries
+const S = { hour: 15, years: 0, items: [], after: true }, AGES = [0, 5, 10, 15, 20, 25, 30];
+const shapeOf = (o, y) => o.k === 'c' ? { ...o, ...CANOPY } : { ...o, ...newTree(o.x, o.y, y), form: y < 8 ? 'young' : 'vase' };
+const placed = (y = S.years, items = S.items) => items.map(o => shapeOf(o, y));
+function read() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const xy = s => { const v = (s || '').split(',').map(Number); return v.length === 2 && v.every(Number.isFinite) && within(...v) ? v : null; };
+  const h = +q.get('h'); if (h >= 8 && h <= 19) S.hour = Math.round(h);
+  if (AGES.includes(+q.get('y')) && q.has('y')) S.years = +q.get('y');
+  if (q.has('i')) S.items = q.get('i').split(';').slice(0, 40).filter(s => KINDS[s[0]] && xy(s.slice(1))).map(s => { const [x, y] = xy(s.slice(1)); return { k: s[0], x, y }; });
+  return q.has('i');
+}
+function write() {
+  if (EMBED) return;
+  const n = v => v.toFixed(1);
+  history.replaceState(null, '', `#h=${S.hour}&y=${S.years}&i=${S.items.map(o => o.k + n(o.x) + ',' + n(o.y)).join(';')}`);
+}
+
+// The standing trees, grown by some years. They grow along with the new one.
+const grown = new Map(), treesAt = y => { if (!grown.has(y)) grown.set(y, D.trees.map(t => ({ ...t, ...crownOf(t.sp, later(t.sp, t.cm, y)) }))); return grown.get(y); };
+
+// ---------- heat over the street, on a 1 m grid
+const W = 2 * HX, H = 2 * HY, cells = [], street = new Uint8Array(W * H);
+for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+  const x = i - HX + .5, y = j - HY + .5;
+  if (grid.at(x, y) > 0) continue;
+  const road = inAny(D.roads, x, y);
+  if (road || inAny(D.walks, x, y)) { street[j * W + i] = road ? 1 : 2; cells.push([i, j, x, y]); }
+}
+const block = (i, j) => (j >> 1) * W + (i >> 1);
+const views = new Map(); // one sky view for each 2 m square, today and with the added shade
+for (const [i, j, x, y] of cells) if (!views.has(block(i, j))) views.set(block(i, j), { x, y, top: horizon(grid, x, y) });
+const skies = new Map();
+const skyAt = y => { if (!skies.has(y)) skies.set(y, new Map([...views].map(([k, c]) => [k, { ...c, v: sky(grid, treesAt(y), c.x, c.y, c.top) }]))); return skies.get(y); };
+let skyBefore, skyAfter;
+function reshade() {
+  const mine = placed(), all = [...treesAt(S.years), ...mine];
+  skyBefore = skyAt(S.years); skyAfter = new Map(skyBefore);
+  if (mine.length) for (const [k, c] of skyBefore) if (mine.some(o => Math.hypot(o.x - c.x, o.y - c.y) < 22)) skyAfter.set(k, { ...c, v: sky(grid, all, c.x, c.y, c.top) });
+}
+function direction(hour) { const s = sun(hour); return { x: s.e * Math.cos(ROT) - s.n * Math.sin(ROT), y: s.e * Math.sin(ROT) + s.n * Math.cos(ROT), up: s.up }; }
+const weather = hour => WEATHER.find(w => w.hour === hour);
+function field(after) {
+  const dir = direction(S.hour), w = weather(S.hour), shades = after ? [...treesAt(S.years), ...placed()] : treesAt(S.years), view = after ? skyAfter : skyBefore;
+  const lit = new Float32Array(W * H), out = new Float32Array(W * H);
+  for (const [i, j, x, y] of cells) lit[j * W + i] = sunlight(grid, shades, x, y, dir);
+  for (const [i, j] of cells) {
+    let s = 0, n = 0;
+    for (let b = Math.max(0, j - 2); b <= Math.min(H - 1, j + 2); b++) for (let a = Math.max(0, i - 2); a <= Math.min(W - 1, i + 2); a++) if (street[b * W + a]) { s += lit[b * W + a]; n++; }
+    out[j * W + i] = toF(felt(w, dir.up, view.get(block(i, j)).v, lit[j * W + i], s / n).utci);
+  }
+  return out;
+}
+// ---------- where a tree helps most (place.js)
+const walk = []; for (let y = -HY - 19.5; y < HY + 20; y++) for (let x = -HX - 19.5; x < HX + 20; x++) if (kindAt(x, y) === 2) walk.push({ x, y });
+const P = survey(grid, treesAt, walk, kindAt, direction, within);
+// Score: heat a tree takes off the sidewalk over its first 30 years; one tree in the best open spot scores 100. It stays put while years and hours change.
+const ALL = P.worth(), BEST = ALL[0], score = items => Math.round(100 * P.life(y => placed(y, items)) / BEST.g);
+
+// ---------- the drawing
+const canvas = $('c'), R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: EMBED, preserveDrawingBuffer: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); if (!EMBED) scene.background = new THREE.Color('#fdf3ef');
+const cam = new THREE.OrthographicCamera(); cam.position.set(-190, 260, 260);
+const ctl = new OrbitControls(cam, canvas); ctl.maxPolarAngle = 1.2; ctl.minZoom = .7; ctl.maxZoom = 6; ctl.target.set(0, 0, 0);
+scene.add(new THREE.HemisphereLight('#ffffff', '#f3cdc0', 2.3));
+const light = new THREE.DirectionalLight('#ffffff', 1.7); light.castShadow = true; light.shadow.mapSize.set(2048, 2048); light.shadow.normalBias = .4;
+Object.assign(light.shadow.camera, { left: -170, right: 170, top: 170, bottom: -170, near: 1, far: 900 }); scene.add(light);
+const flat = (w, h, m, y) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.rotation.x = -Math.PI / 2; p.position.y = y; scene.add(p); return p; };
+flat(W, H, new THREE.MeshBasicMaterial({ color: '#f4e3dc' }), -.1);
+const RAMP = [[90, 0x0f7681], [96.6, 0x8fc8c6], [102.1, 0xf9dccb], [107.2, 0xef8272], [112, 0x9c2430]].map(([t, c]) => [t, c >> 16, c >> 8 & 255, c & 255]);
+function color(t) {
+  if (t <= 90) return RAMP[0].slice(1);
+  for (let k = 1; k < RAMP.length; k++) if (t <= RAMP[k][0]) { const a = RAMP[k - 1], b = RAMP[k], f = (t - a[0]) / (b[0] - a[0]); return [1, 2, 3].map(c => a[c] + (b[c] - a[c]) * f); }
+  return RAMP.at(-1).slice(1);
+}
+const paint = document.createElement('canvas'); paint.width = W; paint.height = H; const px = paint.getContext('2d');
+const tex = new THREE.CanvasTexture(paint); tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+flat(W, H, new THREE.MeshBasicMaterial({ map: tex, transparent: true }), 0);
+const ink = new THREE.LineBasicMaterial({ color: '#17383f', transparent: true, opacity: .6 });
+const curb = [];
+for (const r of D.roads) for (const ring of r) for (let i = 1; i < ring.length; i++) { const [a, b] = [ring[i - 1], ring[i]]; if (within(...a) && within(...b)) curb.push(a[0], .08, -a[1], b[0], .08, -b[1]); }
+scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(curb, 3)), ink));
+
+const wall = new THREE.MeshLambertMaterial({ color: '#fffdfb' }), cut = new THREE.MeshBasicMaterial({ color: '#fbeae3' });
+const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+const solids = [];
+for (const b of D.buildings) {
+  const v = r => r.map(p => new THREE.Vector2(...p)), s = new THREE.Shape(v(b.r[0])); b.r.slice(1).forEach(h => s.holes.push(new THREE.Path(v(h))));
+  const solid = (h, m) => { const g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }); g.rotateX(-Math.PI / 2); const o = new THREE.Mesh(g, m); o.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), ink)); return o; };
+  const caster = solid(b.h, ghost); caster.children.length = 0; caster.castShadow = true; scene.add(caster);
+  if (!within(b.x, b.y)) continue;
+  const full = solid(b.h, wall), stub = solid(.6, cut); full.receiveShadow = true; scene.add(full, stub); solids.push({ x: b.x, y: b.y, full, stub });
+}
+// Buildings between the viewer and the street are cut down to their plan.
+const roadCells = cells.filter(c => street[c[1] * W + c[0]] === 1 && Math.abs(c[2]) < 40);
+const MID = roadCells.reduce((s, c) => s + c[3], 0) / roadCells.length;
+let focus; // on the printed page: buildings between the viewer and this tree are cut down too
+const hides = s => { if (!focus) return false; const d = [cam.position.x - ctl.target.x, ctl.target.z - cam.position.z], n = Math.hypot(...d), a = s.x - focus.x, b = s.y - focus.y, along = (a * d[0] + b * d[1]) / n; return along > 0 && along < 60 && Math.abs(a * d[1] - b * d[0]) / n < 24; };
+function cutaway() {
+  const south = cam.position.z > ctl.target.z;
+  for (const s of solids) { const front = (south ? s.y < MID : s.y > MID) || hides(s); s.full.visible = !front; s.stub.visible = front; }
+}
+const bark = new THREE.MeshLambertMaterial({ color: '#17383f' }), cloth = new THREE.MeshLambertMaterial({ color: '#128590' });
+const stem = new THREE.CylinderGeometry(.14, .18, 1, 6), slab = new THREE.BoxGeometry(1, 1, 1);
+function canopy(o) {
+  const g = new THREE.Group(), add = (geo, mat, s, p) => { const q = new THREE.Mesh(geo, mat); q.scale.set(...s); q.position.set(...p); q.castShadow = true; g.add(q); };
+  add(slab, cloth, [2 * o.a, .12, 2 * o.b], [0, o.z, 0]);
+  for (const i of [-1, 1]) for (const j of [-1, 1]) add(stem, bark, [.4, o.z, .4], [i * (o.a - .2), o.z / 2, j * (o.b - .2)]);
+  return g;
+}
+const draw3 = (o, isNew) => { const g = o.a ? canopy(o) : tree(o, isNew); g.position.set(o.x, 0, -o.y); return g; };
+const standing = new THREE.Group(); scene.add(standing); let drawn;
+function stand() { if (drawn === S.years) return; drawn = S.years; standing.clear(); for (const t of treesAt(S.years)) if (within(t.x, t.y)) standing.add(draw3(t, false)); }
+const added = new THREE.Group(), marks = new THREE.Group(); scene.add(added, marks);
+// Open spots along the curb. The larger the dot, the more a tree there would do.
+const dot = new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), gold = new THREE.MeshBasicMaterial({ color: '#ffc72c' }), rim = new THREE.MeshBasicMaterial({ color: '#17383f' });
+function mark() {
+  marks.clear(); open = S.items.length ? P.worth(y => placed(y)) : ALL;
+  $('best-spot').hidden = S.items.some(o => Math.hypot(o.x - BEST.x, o.y - BEST.y) < 8); pin.set(BEST.x, .2, -BEST.y);
+  const shown = []; for (const s of open) if (shown.every(o => Math.hypot(o.x - s.x, o.y - s.y) >= 3)) shown.push(s);
+  for (const s of shown) { const r = .35 + 1.25 * Math.sqrt(s.g / BEST.g); for (const [m, k, y] of [[rim, r + .22, .1], [gold, r, .14]]) { const d = new THREE.Mesh(dot, m); d.scale.set(k, 1, k); d.position.set(s.x, y, -s.y); marks.add(d); } }
+}
+const pin = new THREE.Vector3();
+let open = [];
+const render = () => { cutaway(); R.render(scene, cam); const q = pin.clone().project(cam); $('best-spot').style.transform = `translate(${(q.x + 1) * 50}cqw, ${(1 - q.y) * 50}cqh)`; };
+let fields = [], spots = true;
+function show(after) {
+  const f = fields[+after], im = px.createImageData(W, H);
+  for (const [i, j] of cells) { const k = ((H - 1 - j) * W + i) * 4, [r, g, b] = color(f[j * W + i]); im.data[k] = r; im.data[k + 1] = g; im.data[k + 2] = b; im.data[k + 3] = 255; }
+  px.putImageData(im, 0, 0); tex.needsUpdate = true; added.visible = after; marks.visible = !EMBED || spots; render();
+}
+function frame(w, h) { const v = EMBED ? 68 : Math.max(42, 74 * h / w); Object.assign(cam, { top: v, bottom: -v, left: -v * w / h, right: v * w / h, near: -800, far: 1500 }); cam.updateProjectionMatrix(); R.setSize(w, h, false); }
+function fit() { const b = $('view').getBoundingClientRect(); if (b.width) { frame(b.width, b.height); render(); } }
+
+// ---------- numbers and words
+const clock = h => `${(h + 11) % 12 + 1} ${h < 12 ? 'am' : 'pm'}`;
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], cap = s => s[0].toUpperCase() + s.slice(1);
+const count = () => Object.keys(KINDS).map(k => [S.items.filter(o => o.k === k).length, KINDS[k]]).filter(([n]) => n).map(([n, w]) => `${WORDS[n] ?? n} ${w[+(n > 1)]}`).join(' and ');
+const when = y => y ? `In ${y} years` : 'Today';
+let N, scored;
+function update() {
+  const d = direction(S.hour); light.position.set(d.x * 400, d.up * 400, -d.y * 400);
+  stand(); added.clear(); placed().forEach(o => added.add(draw3(o, true)));
+  const n = S.items.length, id = JSON.stringify(S.items); if (id !== scored) { scored = id; mark(); N = n ? score(S.items) : 0; } // only a change of place changes the score
+  $('t').value = S.hour; $('to').textContent = clock(S.hour); $('t').setAttribute('aria-valuetext', clock(S.hour));
+  $('y').value = S.years; $('yo').textContent = when(S.years); $('y').setAttribute('aria-valuetext', when(S.years));
+  $('now').hidden = !n; $('a').textContent = N; $('la').textContent = n > 1 ? `Your ${count()} together, over 30 years` : n ? `Your ${KINDS[S.items[0].k][0]}, over 30 years` : '';
+  $('ua').textContent = n > 1 ? 'points' : 'out of 100'; $('def').textContent = n > 1 ? 'One tree in the best spot scores 100.' : N === 100 ? 'This is the best spot on the block.' : 'The best spot on the block scores 100.';
+  $('scale').hidden = n > 1; $('scale').style.setProperty('--at', Math.min(100, N) + '%');
+  $('toggle').textContent = S.after ? 'See the street without it' : 'See the street with it'; $('toggle').setAttribute('aria-pressed', !S.after);
+  for (const k of ['undo', 'clear', 'toggle', 'page']) $(k).disabled = !n; $('best').disabled = !open.length; $('best').textContent = n ? 'Plant the next best' : 'Plant the best spot';
+  fields = [field(false), field(true)]; show(S.after); write();
+}
+const lonlat = ({ x, y }) => { const e = x * Math.cos(ROT) + y * Math.sin(ROT), n = -x * Math.sin(ROT) + y * Math.cos(ROT); return `${(DAY.lat + n / KY).toFixed(5)}, ${(DAY.lon + e / KX).toFixed(5)}`; };
+const avenue = o => [-1.2, 1.2].some(a => kindAt(o.x + a, o.y) === 1), roadOf = o => avenue(o) && o.x > 0 ? 'Adam Clayton Powell Jr. Boulevard' : 'West 134th Street';
+const mean = y => { const r = P.at(y).today; return r.reduce((s, o) => s + o.g, 0) / r.length; };
+// Clearly better open spots (20 points or more, the gap SOLWEIG confirms), a tree's spacing apart, best first.
+function better() {
+  const out = []; for (const s of ALL) if (100 * s.g / BEST.g >= N + 20 && out.length < 2 && out.every(o => Math.hypot(o.x - s.x, o.y - s.y) > 25)) out.push(s);
+  return out;
+}
+function sheet() {
+  const what = count(), trees = S.items.filter(o => o.k === 't'), has = k => S.items.some(o => o.k === k), many = S.items.length > 1;
+  $('sh').textContent = !many && trees.length ? 'Please plant the next street tree here.' : `Please add ${what} to this block.`;
+  const top = !many && trees.length && N === 100, others = !many && trees.length ? better() : [];
+  $('where').textContent = `Shade request, ${[...new Set(S.items.map(roadOf))].join(' and ')}, Manhattan Community District 10`;
+  $('ss').textContent = many ? `Together they score ${N}, where one tree in the best open spot scores 100.`
+    : top ? `Of ${P.spots.length} open spots on this block, it cools the sidewalk most: ${(BEST.g / (ALL.reduce((s, o) => s + o.g, 0) / ALL.length)).toFixed(1)}× the average spot over 30 years.`
+      : others.length ? `The applicant chose this spot. It scores ${N} out of 100 for cooling the sidewalk.` : `This spot scores ${N} out of 100 for cooling the sidewalk, among the best on the block.`;
+  const keep = [cam.zoom, ctl.target.clone(), cam.position.clone(), S.after], ratio = R.getPixelRatio(), c = S.items;
+  const mid = i => c.reduce((s, o) => s + o[i], 0) / c.length;
+  R.setPixelRatio(1);
+  cam.zoom = 1.05; cam.position.sub(ctl.target); ctl.target.set(0, 0, 0); cam.lookAt(ctl.target); frame(1200, 1000);
+  spotsToday(); show(false); $('i0').src = R.domElement.toDataURL('image/png'); mark();
+  const near = new THREE.Vector3(Math.max(-62, Math.min(62, mid('x'))), 0, -mid('y')); cam.position.add(near); ctl.target.copy(near); cam.zoom = 2.2; cam.lookAt(near); frame(1200, 1000);
+  focus = trees[0]; show(true); $('i1').src = R.domElement.toDataURL('image/png');
+  focus = null; cam.zoom = keep[0]; ctl.target.copy(keep[1]); cam.position.copy(keep[2]); cam.lookAt(ctl.target); R.setPixelRatio(ratio);
+  $('i0').alt = 'The block. Yellow dots mark open spots for a tree; larger dots would cool more.'; $('i1').alt = `The street with ${what}, ${when(S.years).toLowerCase()}`;
+  $('c1').textContent = `${when(S.years).toLowerCase()}, at ${clock(S.hour)}`; $('c1b').textContent = cap(what);
+  const rows = [0, 10, 20, 30].map(y => [y ? `${y} years` : 'Newly planted', P.at(y).gain(placed(y)), top ? Math.round(mean(y)) : P.at(y).gain([newTree(BEST.x, BEST.y, y)])]);
+  $('thb').textContent = top ? 'Average open spot' : 'Best spot';
+  $('thc').textContent = trees.length > 1 || has('c') ? 'All of these' : 'This spot';
+  $('tb').innerHTML = rows.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  $('ask').textContent = `${cap(what)} on this block, placed as shown${trees.length ? ` (${trees.map(lonlat).join('; ')})` : ''}.`
+    + (trees.length ? ' Water and care in the first years, so the shade arrives.' : '') + (trees.length && !has('c') ? ' A shade canopy could cover the years until then.' : '')
+    + (others.length ? ` The board may also consider spots that score higher: ${others.map(o => `${roadOf(o)} (${lonlat(o)}), ${Math.round(100 * o.g / BEST.g)} points`).join('; ')}.` : '');
+  $('who').textContent = 'Manhattan Community Board 10. Each year the board sends budget requests to the city, and city agencies answer them.'
+    + (trees.length ? ' NYC Parks plants street trees neighborhood by neighborhood, so ask the board when this block is due. Parks makes the final check of hydrants, pipes, entrances and driveways.' : '') + (has('c') ? ' A canopy on the sidewalk needs city approval; ask the board which agency would own it.' : '');
+  $('full').textContent = /^(localhost|127\.)/.test(location.hostname) ? 'Full method on the tool\'s page.' : `Full method: ${new URL('method.html', location.href).href}`;
+  $('app').hidden = true; $('sheet').hidden = false; scrollTo(0, 0);
+}
+function spotsToday() { const items = S.items; S.items = []; mark(); S.items = items; }
+
+// ---------- start, then listen
+read();
+const shift = EMBED ? 14 : Math.max(-50, Math.min(50, S.items[0]?.x ?? 0)); ctl.target.x += shift; cam.position.x += shift;
+if (EMBED) { ctl.target.y += 14; cam.position.y += 14; }
+const changed = () => { reshade(); update(); };
+// The first tree grows in front of the visitor, from today to 20 years; moving the slider takes over.
+let growing;
+function planted() {
+  say(''); S.after = true; clearInterval(growing); const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (S.years === 0 && still) S.years = 20;
+  changed(); if (S.years === 0) growing = setInterval(() => { S.years += 5; changed(); if (S.years >= 20) clearInterval(growing); }, 450);
+}
+let down;
+canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const b = canvas.getBoundingClientRect(), ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam);
+  const at = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3()); if (!at) return;
+  const x = at.x, y = -at.z, k = document.querySelector('[name=k]:checked').value;
+  if (k === 't') {
+    const s = open.reduce((a, o) => { const q = Math.hypot(o.x - x, o.y - y); return q < a[0] ? [q, o] : a; }, [5])[1];
+    if (!s) return say('No open tree spot there. Tap a yellow dot.');
+    S.items.push({ k, x: s.x, y: s.y });
+  } else { if (!within(x, y) || kindAt(x, y) !== 2) return say('Tap a sidewalk.'); S.items.push({ k, x, y }); }
+  planted();
+});
+$('t').oninput = e => { S.hour = +e.target.value; update(); };
+$('y').oninput = e => { clearInterval(growing); S.years = +e.target.value; S.after = true; changed(); };
+$('best').onclick = () => { if (open[0]) { S.items.push({ k: 't', x: open[0].x, y: open[0].y }); planted(); } };
+$('undo').onclick = () => { S.items.pop(); changed(); };
+$('clear').onclick = () => { clearInterval(growing); S.items = []; S.years = 0; changed(); };
+$('toggle').onclick = () => { S.after = !S.after; update(); };
+$('link').onclick = async () => { try { await navigator.clipboard.writeText(location.href); say('Link copied.'); } catch { say('Copy the address from the top of your browser.'); } };
+$('page').onclick = () => { if (growing) clearInterval(growing); sheet(); }; $('print').onclick = () => print();
+$('back').onclick = () => { $('sheet').hidden = true; $('app').hidden = false; fit(); update(); };
+ctl.addEventListener('change', () => { render(); const a = Math.atan2(cam.position.x - ctl.target.x, cam.position.z - ctl.target.z); $('north').firstChild.style.transform = `rotate(${a / RAD - 29}deg)`; });
+new ResizeObserver(fit).observe($('view'));
+say(''); changed(); fit(); ctl.dispatchEvent({ type: 'change' });
+if (new URLSearchParams(location.search).has('sheet') && S.items.length) sheet();
+document.body.dataset.ready = '1';
+if (EMBED) {
+  window.block = { // items: trees to draw; dots: show the open spots; view: { x, y, zoom } to frame
+    set({ hour = S.hour, after = S.after, years = S.years, items = S.items, dots = spots, view }) {
+      Object.assign(S, { hour, after, years, items }); spots = dots;
+      if (view) { const t = new THREE.Vector3(view.x, 0, -view.y); cam.position.add(t).sub(ctl.target); ctl.target.copy(t); cam.zoom = view.zoom; cam.updateProjectionMatrix(); cam.lookAt(t); }
+      changed(); return N;
+    },
+  };
+  parent.postMessage('block-ready', location.origin);
+}
+window.sample = { S, P, ALL, D, score, get N() { return N; } };
