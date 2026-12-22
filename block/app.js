@@ -4,6 +4,7 @@ import { tree, formOf } from './tree.js';
 import { WEATHER, sunlight, sky, horizon, felt, toF } from './heat.js';
 import { street as survey, newTree, LIFE } from './place.js';
 import { axes, ground, records } from './ground.js';
+import { areas, inScope, openMap, reaches, why } from './map.js';
 import { HOME, atHome, facing, locate, nearest, search, soda } from './site.js';
 
 const $ = id => document.getElementById(id), RAD = Math.PI / 180, ASKED = new URLSearchParams(location.search);
@@ -24,8 +25,11 @@ $('find').onsubmit = async e => {
   $('hits').replaceChildren(...hits.map(h => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = h.label; b.onclick = () => go(h); li.append(b); return li; }));
   $('hits').querySelector('button')?.focus();
 };
-function go(h) {
-  if (atHome(h)) { if (F?.home) { $('hits').replaceChildren(); $('found').textContent = 'That address is on the street you see.'; } else location.href = './'; return; }
+const map = note => openMap($('map'), { note, pick: go, close: F ? () => { $('map').hidden = true; $('pick').focus(); } : null });
+$('pick').onclick = () => map('');
+async function go(h) {
+  if (!atHome(h)) { let list; try { list = await areas(); } catch { /* the check runs again when the block loads */ } if (list && !reaches(list, [[h.lon, h.lat]], 80)) { $('hits').replaceChildren(); $('found').textContent = ''; map(why(list, h.lon, h.lat)); return; } }
+  if (atHome(h)) { if (F?.home) { $('hits').replaceChildren(); $('found').textContent = 'That address is on the street you see.'; $('map').hidden = true; } else location.href = './'; return; }
   location.href = `?at=${h.lat.toFixed(5)},${h.lon.toFixed(5)}&st=${encodeURIComponent(h.street)}`;
 }
 // The place comes from the page address: ?at= is an address just picked, ?block= a frame already worked out, so that a shared
@@ -41,8 +45,9 @@ async function place() {
   return f;
 }
 const stop = m => { $('step').textContent = m; $('bar').hidden = true; };
-let F, city;
-try { F = await place(); } catch (e) { stop('City data did not load. Reload the page to try again.'); throw e; }
+let F, city, outside;
+try { F = await place(); if (F && !F.home && !EMBED) { const list = await areas(); if (!inScope(list, F)) { outside = why(list, F.lon, F.lat); F = null; } } } catch (e) { stop('City data did not load. Reload the page to try again.'); throw e; }
+if (outside) { $('reset').hidden = false; $('load').hidden = true; $('work').hidden = true; map(outside); throw new Error('outside the neighborhoods this tool covers'); }
 if (!F) { $('reset').hidden = false; $('load').querySelector('.name').textContent = 'No street found there'; stop('Search for another address in New York City.'); throw new Error('no street at this address'); }
 const between = F.home ? '' : F.ends.every(Boolean) ? ` between ${F.ends.join(' and ')}` : F.ends.some(Boolean) ? ` at ${F.ends.find(Boolean)}` : '';
 document.title = `Where should the next tree go? ${F.street}, ${F.where}`; $('load').querySelector('.name').textContent = `${F.street}, ${F.where}`;
@@ -54,6 +59,8 @@ try { city = await records(F, async (id, where) => { const r = await soda(id, wh
 await stage('Following the sun between the buildings', 48);
 const D = ground(F, city), { grid, within, treesAt, kind: kindAt, sunAt: direction } = D, { hx: HX, hy: HY } = F, { lonlat: toLonLat } = axes(F);
 for (const t of D.trees) t.form = formOf(t.sp);
+// The tallest building near a block that agreed with SOLWEIG is 102 m; the two blocks beside towers of 205 m and more did not.
+if (!F.home && grid.top > 110) { $('towers').hidden = false; $('unchecked').hidden = true; }
 
 // ---------- the state: everything a shared link carries
 const S = { hour: 15, years: 0, items: [], after: true }, AGES = [0, 5, 10, 15, 20, 25, 30];

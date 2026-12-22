@@ -8,20 +8,20 @@
 <h1>How we know which spot is best</h1>
 <p class="lead">Six steps lead from city records to a score. Open a step to see its data, what it assumes and how we checked it.</p>
 <p>These are model estimates. Nothing has been measured on the street yet, so use the scores to choose between spots.</p>
-<p>The tool works for any address in New York City. We have checked it against a research model on four blocks in Harlem. Everywhere else the page says “Not yet checked in this neighborhood.”</p>
+<p>The tool covers the 80 neighborhoods the city ranks most vulnerable to heat. We have compared it with a research model on twelve blocks in five boroughs. It holds up on the ten blocks of low and mid-rise buildings. Near tall towers its scores are unreliable.</p>
 <ol class="flow">
 <li><details><summary><span>1</span><b>What is on the street?</b><em>Buildings, trees, sidewalks and roads, drawn from city records.</em></summary>
 <dl><dt>Data</dt><dd>NYC Open Data building outlines and roof heights, sidewalks and roads. NYC Parks tree records with species and trunk size. The city’s street centerline finds the block between two corners. All read live.</dd><dt>We assume</dt><dd>The ground is flat, and tree crowns are simple rounded shapes.</dd><dt>How we checked</dt><dd>Crown sizes come from trees the U.S. Forest Service measured in Queens. The drawing has not been compared with a site survey.</dd></dl></details></li>
 <li><details><summary><span>2</span><b>Where can a tree go?</b><em>Four yes or no questions decide. Every spot that passes becomes a yellow dot.</em></summary>
 <dl><dt>Data</dt><dd>Sidewalk, road and tree positions from step 1.</dd><dd class="gate"><b>At the curb?</b><b>25 feet from other trees?</b><b>30 feet from the corner?</b><b>Sidewalk 10 feet wide?</b><i>Open spot</i></dd><dt>We assume</dt><dd>Hydrants, pipes, entrances and driveways are not in the records we use, so NYC Parks may rule out a spot.</dd><dt>How we checked</dt><dd>The distances are the city’s own planting standards.</dd></dl></details></li>
 <li><details><summary><span>3</span><b>How hot does each spot feel?</b><em>The model follows the sun hour by hour and works out what a person standing there would feel.</em></summary>
-<dl><dt>Data</dt><dd>Air temperature and humidity at Central Park and sunlight from ERA5, for June 24, 2025, 8 am to 7 pm.</dd><dt>We assume</dt><dd>One very hot day stands for hot days in general. Air and wind are the same on the whole block.</dd><dt>How we checked</dt><dd>Compared with the research model SOLWEIG at 26,594 points on four Harlem blocks. The typical difference is 2.8°F.</dd></dl></details></li>
+<dl><dt>Data</dt><dd>Air temperature and humidity at Central Park and sunlight from ERA5, for June 24, 2025, 8 am to 7 pm.</dd><dt>We assume</dt><dd>One very hot day stands for hot days in general. Air and wind are the same on the whole block.</dd><dt>How we checked</dt><dd>Compared with the research model SOLWEIG at 66,366 points on ten blocks of low and mid-rise buildings. The typical difference is 2.5°F. On two Midtown blocks it is 3.6°F.</dd></dl></details></li>
 <li><details><summary><span>4</span><b>How do the trees grow?</b><em>The new tree and the trees already there get bigger together, over 30 years.</em></summary>
 <dl><dt>Data</dt><dd>Growth equations the U.S. Forest Service fitted to street trees in Queens.</dd><dt>We assume</dt><dd>Every tree lives and grows at the average rate. The new tree is a zelkova, a common street tree.</dd><dt>How we checked</dt><dd>City records of trees planted since 2016 show trunks within a tenth of an inch of the equations. That covers the first ten years. Growth after that rests on the equations alone.</dd></dl></details></li>
 <li><details><summary><span>5</span><b>What does one new tree change?</b><em>We add one tree at a spot and count the hours above 100°F it takes off the sidewalk.</em></summary>
-<dl><dt>Data</dt><dd>The results of steps 3 and 4, today and after 10, 20 and 30 years.</dd><dt>We assume</dt><dd>Only shade counts. Cooling from moisture in the leaves is left out.</dd><dt>How we checked</dt><dd>The research model SOLWEIG ran the same trees at 40 spots.</dd></dl></details></li>
+<dl><dt>Data</dt><dd>The results of steps 3 and 4, today and after 10, 20 and 30 years.</dd><dt>We assume</dt><dd>Only shade counts. Cooling from moisture in the leaves is left out.</dd><dt>How we checked</dt><dd>The research model SOLWEIG ran the same trees at 120 spots on twelve blocks.</dd></dl></details></li>
 <li><details><summary><span>6</span><b>What is the score?</b><em>The best open spot on the block gets 100. Every other spot is measured against it.</em></summary>
-<dl><dt>Data</dt><dd>Heat removed over the first 30 years, from step 5.</dd><dt>We assume</dt><dd>A hot hour counts the same in every year and on every piece of sidewalk.</dd><dt>How we checked</dt><dd>At 40 spots on four blocks, scores from the two models rise and fall together (correlation 0.91, leaving out each block’s best spot, which is 100 in both) and typically differ by 11 points.</dd></dl></details></li>
+<dl><dt>Data</dt><dd>Heat removed over the first 30 years, from step 5.</dd><dt>We assume</dt><dd>A hot hour counts the same in every year and on every piece of sidewalk.</dd><dt>How we checked</dt><dd>At 100 spots on ten blocks of low and mid-rise buildings, scores from the two models rise and fall together (correlation 0.91, leaving out each block’s best spot, which is 100 in both) and typically differ by 12 points. On one of two Midtown blocks they do not.</dd></dl></details></li>
 </ol>
 
 <h1 class="deep">Full method</h1>
@@ -37,6 +37,10 @@
 <li><b>Sidewalk heat.</b> For every square meter of sidewalk, the model counts the hours above 38°C between 8 am and 7 pm. The heat a tree removes is the number of those hours that disappear when it is added.</li>
 <li><b>Score.</b> The model does this for the new tree today and after 10, 20 and 30 years, and adds the results up over 30 years. The years between are filled in on a straight line. The best open spot on the block is set to 100. A tree is scored against the trees already there and any other trees you have added. A canopy is counted as if it stayed up for all 30 years.</li>
 </ol>
+
+<h2>Which neighborhoods it covers</h2>
+<p>The tool covers the 80 neighborhoods with a rank of 4 or 5 on the city’s Heat Vulnerability Index, which runs from 1 to 5. The NYC Health Department builds the index from surface temperature, green space, air conditioning, income and the share of Black residents, to show where heat is most likely to cost lives. The city’s Urban Forest Plan (2026) puts new street trees in neighborhoods of high heat vulnerability first, and the NYC Urban Forest Agenda (2021) asks for the same focus.</p>
+<p>In 2021 tree canopy was below 30 percent, the city’s goal, in every one of the 80. Canopy is shown on the map and does not decide what is covered: a large park raises the figure for a whole neighborhood while its streets stay bare, and a business district can have few trees and few residents at risk. A block counts as covered when its street touches one of the 80 neighborhoods.</p>
 
 <h2>Which block you see</h2>
 <p>The address goes to GeoSearch, the address service of the NYC Department of City Planning. The street it stands on is followed in the city’s centerline map in both directions until another street meets it. Only the two curbs between those corners get scores. Buildings up to 130 meters past the drawing are loaded because they cast shade on it. A block longer than 320 meters is cut to the part around the address.</p>
@@ -68,6 +72,8 @@
 <tr><td>Sidewalks and roads</td><td>NYC Planimetric Database (<a href="https://data.cityofnewyork.us/d/52n9-sdep">52n9-sdep</a>, <a href="https://data.cityofnewyork.us/d/i36f-5ih7">i36f-5ih7</a>), read live</td></tr>
 <tr><td>Streets, corners and street names</td><td>NYC Open Data, Centerline (<a href="https://data.cityofnewyork.us/d/inkn-q76z">inkn-q76z</a>), read live</td></tr>
 <tr><td>Address search</td><td>NYC Department of City Planning, <a href="https://geosearch.planninglabs.nyc">GeoSearch</a></td></tr>
+<tr><td>Heat Vulnerability Index</td><td>NYC Health Department, by 2020 neighborhood (<a href="https://github.com/nychealth/EHDP-data/tree/production/key-topics/heat-vulnerability-index">data</a>), saved December 2026</td></tr>
+<tr><td>Tree canopy by neighborhood</td><td>City of New York, 2021 canopy, updated November 2026 (<a href="https://data.cityofnewyork.us/d/mzcd-fznk">mzcd-fznk</a>)</td></tr>
 <tr><td>Community district</td><td>NYC Open Data, Community Districts (<a href="https://data.cityofnewyork.us/d/5crt-au7u">5crt-au7u</a>), read live</td></tr>
 <tr><td>Air temperature and humidity</td><td>Central Park station (KNYC), hourly, June 24, 2025, from the Iowa Environmental Mesonet</td></tr>
 <tr><td>Wind</td><td>The same station's daytime average, 2.1 m/s, for every hour</td></tr>
@@ -78,15 +84,25 @@
 
 <h2>How it compares with SOLWEIG</h2>
 <h3>Which spot is better</h3>
-<p>On each of four blocks we placed one tree at ten spots, from the best score to the lowest, and ran the full SOLWEIG model for each spot today and after 10, 20 and 30 years. In each model, the first spot is set to 100.</p>
+<p>On each of twelve blocks we placed one tree at ten spots, from the best score to the lowest, and ran the full SOLWEIG model for each spot today and after 10, 20 and 30 years. In each model, the first spot is set to 100.</p>
 <div class="scroll"><table class="num">
 <thead><tr><th>Area around</th><th>This page</th><th>SOLWEIG</th><th>Correlation</th></tr></thead><tbody>
 <tr><td>West 134th Street</td><td>100, 93, 66, 56, 38, 35, 33, 29, 19, 3</td><td>100, 91, 63, 46, 26, 21, 26, 25, 19, 4</td><td>0.99</td></tr>
 <tr><td>West 126th Street</td><td>100, 57, 41, 37, 36, 34, 33, 32, 31, 28</td><td>100, 56, 38, 44, 46, 47, 46, 57, 44, 47</td><td>0.92</td></tr>
 <tr><td>Adam Clayton Powell Jr. Plaza</td><td>100, 94, 72, 57, 49, 42, 40, 36, 30, 16</td><td>100, 109, 74, 77, 57, 50, 50, 54, 34, 15</td><td>0.97</td></tr>
 <tr><td>A. Philip Randolph Square</td><td>100, 98, 89, 42, 35, 34, 32, 29, 22, 16</td><td>100, 91, 85, 38, 48, 50, 49, 43, 22, 11</td><td>0.96</td></tr>
+<tr><td>100th Avenue, Queens Village</td><td>100, 99, 97, 93, 89, 86, 80, 70, 57, 30</td><td>100, 95, 92, 91, 84, 90, 81, 69, 57, 32</td><td>0.99</td></tr>
+<tr><td>99th Street, North Corona</td><td>100, 92, 89, 83, 81, 77, 72, 67, 65, 57</td><td>100, 92, 92, 63, 62, 80, 79, 65, 63, 57</td><td>0.81</td></tr>
+<tr><td>Macon Street, Bedford-Stuyvesant</td><td>100, 92, 89, 84, 77, 73, 62, 52, 41, 29</td><td>100, 97, 107, 96, 94, 81, 72, 68, 41, 31</td><td>0.97</td></tr>
+<tr><td>Thomas S Boyland Street, Brownsville</td><td>100, 77, 63, 58, 55, 44, 41, 39, 37, 25</td><td>100, 78, 86, 68, 79, 63, 62, 55, 42, 34</td><td>0.91</td></tr>
+<tr><td>Hughes Avenue, Belmont</td><td>100, 56, 56, 55, 54, 54, 53, 52, 52, 35</td><td>100, 66, 65, 65, 65, 62, 62, 61, 62, 48</td><td>1.00</td></tr>
+<tr><td>Jewett Avenue, Port Richmond</td><td>100, 96, 92, 88, 86, 81, 78, 76, 75, 67</td><td>100, 94, 88, 117, 92, 99, 120, 80, 73, 66</td><td>0.48</td></tr>
+<tr><td>West 47th Street, Midtown</td><td>100, 73, 62, 54, 49, 37, 31, 17, 13, 12</td><td>100, 91, 40, 62, 88, 74, 55, 30, 21, 21</td><td>0.81</td></tr>
+<tr><td>East 42nd Street, Midtown</td><td>100, 86, 81, 79, 69, 43, 36, 33, 31, 26</td><td>100, 85, 96, 75, 110, 144, 124, 146, 52, 87</td><td>-0.21</td></tr>
 </tbody></table></div>
-<p>When two spots are 20 points or more apart here, SOLWEIG puts them in the same order in 98 of 99 pairs. When they are closer, the order differs in 31 of 81 pairs, so treat them as a tie. On West 126th Street the models agree on the two best spots, and the order of the other eight does not agree.</p>
+<p>On the ten blocks without tall towers, when two spots are 20 points or more apart here, SOLWEIG puts them in the same order in 202 of 205 pairs. When they are closer, the order differs in 55 of 245 pairs, so treat them as a tie. On West 126th Street the models agree on the two best spots, and the order of the other eight does not agree.</p>
+<p>On Jewett Avenue all spots are alike, with scores from 67 to 100, and their order is not reliable. Our model counts 1.6 times as much heat removed there as SOLWEIG, because the score treats the ground around a shaded person as shaded too.</p>
+<p>On East 42nd Street the order does not match. Our model shows evening sun on spots that towers more than 90 meters away keep in shade. Midtown lies outside the neighborhoods the tool covers. The few covered blocks beside a building taller than 110 meters carry a warning.</p>
 <h3>The two trees on the home page</h3>
 <p>The tree in the sun scores 65 and the tree in the shade 12. Buildings shade the second tree’s spot all afternoon. Over 30 years the first removes 5.3 times as much heat as the second in our model and 3.7 times in SOLWEIG. The home page says more than three times, which holds in both. The gap narrows with time, as the tree in the shade grows. Numbers are hours above 38°C removed in one day, added up over every square meter of sidewalk.</p>
 <div class="scroll"><table class="num">
@@ -98,24 +114,32 @@
 </tbody></table></div>
 
 <h3>Felt temperature, square meter by square meter</h3>
-<p>We gave the same buildings, trees, sun and weather to the full SOLWEIG model (UMEP-dev release 0.1.0b106) and compared every square meter of street and sidewalk for each hour from 8 am to 7 pm: 26,594 points on four blocks, 319,128 pairs. Our model was not adjusted to match.</p>
+<p>We gave the same buildings, trees, sun and weather to the full SOLWEIG model (UMEP-dev release 0.1.0b106) and compared every square meter of street and sidewalk for each hour from 8 am to 7 pm: 86,263 points on twelve blocks, 1,035,156 pairs. Our model was not adjusted to match.</p>
 <div class="scroll"><table>
 <thead><tr><th>Area around</th><th>Points</th><th>Typical difference (RMSE)</th><th>Average difference</th><th>Same answer on sun or shade</th></tr></thead><tbody>
 <tr><td>West 134th Street</td><td>4,947</td><td>2.7°F</td><td>+1.1°F</td><td>92%</td></tr>
 <tr><td>West 126th Street</td><td>6,490</td><td>2.9°F</td><td>+1.3°F</td><td>92%</td></tr>
 <tr><td>Adam Clayton Powell Jr. Plaza</td><td>8,033</td><td>2.8°F</td><td>+1.2°F</td><td>93%</td></tr>
 <tr><td>A. Philip Randolph Square</td><td>7,124</td><td>2.7°F</td><td>+1.5°F</td><td>94%</td></tr>
-<tr><th>All four</th><th>26,594</th><th>2.8°F</th><th>+1.3°F</th><th>93%</th></tr>
+<tr><td>100th Avenue, Queens Village</td><td>6,852</td><td>2.6°F</td><td>+0.4°F</td><td>92%</td></tr>
+<tr><td>99th Street, North Corona</td><td>6,269</td><td>2.6°F</td><td>+0.8°F</td><td>92%</td></tr>
+<tr><td>Macon Street, Bedford-Stuyvesant</td><td>8,022</td><td>2.3°F</td><td>+0.5°F</td><td>94%</td></tr>
+<tr><td>Thomas S Boyland Street, Brownsville</td><td>8,963</td><td>2.0°F</td><td>+0.6°F</td><td>96%</td></tr>
+<tr><td>Hughes Avenue, Belmont</td><td>4,755</td><td>2.7°F</td><td>+0.5°F</td><td>92%</td></tr>
+<tr><td>Jewett Avenue, Port Richmond</td><td>4,911</td><td>1.7°F</td><td>+0.6°F</td><td>97%</td></tr>
+<tr><th>Ten blocks without tall towers</th><th>66,366</th><th>2.5°F</th><th>+0.9°F</th><th>94%</th></tr>
+<tr><td>East 42nd Street, Midtown</td><td>9,247</td><td>3.8°F</td><td>+3.1°F</td><td>96%</td></tr>
+<tr><td>West 47th Street, Midtown</td><td>10,650</td><td>3.4°F</td><td>+2.5°F</td><td>95%</td></tr>
 </tbody></table></div>
 <ul>
-<li>Our model reads slightly hot, by 1.3°F on average.</li>
-<li>Where both models agree on sun or shade, the typical difference falls to 1.3°F. Most of the rest sits at the edges of shadows. SOLWEIG looks for shade at ground level, and our model looks at the height of the body.</li>
-<li>Mean radiant temperature, the step before felt temperature, differs by 6.4°C (RMSE), or 3.0°C where both agree on sun or shade.</li>
+<li>On the ten blocks our model reads slightly hot, by 0.9°F on average.</li>
+<li>Where both models agree on sun or shade, the typical difference falls to 1.1°F. Most of the rest sits at the edges of shadows. SOLWEIG looks for shade at ground level, and our model looks at the height of the body.</li>
+<li>Mean radiant temperature, the step before felt temperature, differs by 5.8°C (RMSE), or 2.6°C where both agree on sun or shade.</li>
 </ul>
 
 <h2>What it leaves out</h2>
 <ul>
-<li><b>Other neighborhoods.</b> The comparison with SOLWEIG covers four Harlem blocks. Streets with towers, wide avenues or low houses have not been compared yet.</li>
+<li><b>Other neighborhoods.</b> The comparison with SOLWEIG covers twelve blocks, one or two for each kind of street. Hills, the waterfront and streets under elevated tracks have not been compared.</li>
 <li><b>Far shadows.</b> A building shades a spot from up to 90 meters away. Towers cast longer shadows in the morning and evening, so streets near them are cooler at those hours than shown.</li>
 <li><b>Elevated tracks and bridges.</b> The four city records behind the drawing hold buildings, trees, sidewalks and roads. The shade of elevated trains and bridges is missing, so scores under or beside them are too high.</li>
 <li><b>One day.</b> All results are for the weather of June 24, 2025, when Central Park reached 99°F, also for years to come. The comparison covers that day only.</li>

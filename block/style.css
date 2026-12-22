@@ -26,6 +26,13 @@ a{color:var(--teal)}a.button{align-self:flex-start;padding:10px 14px;min-height:
 #legend span{position:relative;display:block;height:20px}#legend em{position:absolute;font-style:normal;transform:translateX(-50%)}#legend em:nth-child(1){left:0;transform:none}#legend em:nth-child(2){left:45.5%}#legend em:nth-child(3){left:91%}
 #north{position:absolute;right:18px;bottom:14px;text-align:center;font-weight:600;font-size:14px;display:grid;justify-items:center}#north path{fill:var(--ink)}
 #msg{position:absolute;left:20px;top:16px;background:var(--ink);color:#fff;padding:7px 12px;font-size:15px}#msg:empty{display:none}
+#pick{width:100%;margin-top:8px}#towers{background:#f3f0ea;padding:12px 14px;font-size:15px}
+#map{position:absolute;inset:0;z-index:3;background:#fff;display:flex;flex-direction:column}#map .wait{margin:auto}.mhead{padding:24px 28px 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.mhead .row{min-width:0}.mhead h2{font-size:30px;font-weight:500;letter-spacing:-.028em;line-height:1.1;outline:0}.mhead p{max-width:62ch}.mhead .say{border-left:4px solid var(--ink);padding-left:12px;font-weight:500}
+.mhead select{font:inherit;min-height:44px;max-width:100%;padding:8px 12px;border:2px solid var(--ink);border-radius:0;background:#fff;color:var(--ink)}#map svg{flex:1;min-height:0;width:100%;display:block;touch-action:manipulation}
+#map path{vector-effect:non-scaling-stroke}#map .r5{fill:#c5514c}#map .r4{fill:#f2b49e}#map .r0{fill:#e3e7e6}#map .rx{fill:#f3f5f4}#map g path{stroke:#fff;stroke-width:1}#map .r5:hover,#map .r4:hover{stroke:var(--ink);stroke-width:2}
+#map .near g:first-child path{fill:#f3f5f4;stroke:#fff}#map .near g:first-child .on{fill:#fff;stroke:var(--ink);stroke-width:2}#map .roads path{fill:none;stroke:#8b9ea1;stroke-width:1.6;pointer-events:none}#map .hot{fill:none;stroke:var(--ink);stroke-width:6;pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;padding:7px 11px;font-size:15px;line-height:1.35;max-width:280px}.tip>*{display:block}.tip b{font-weight:600}
+.mkey{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:8px 28px 16px;font-size:15px}.mkey b{font-weight:600}.mkey i{display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px}.k5{background:#c5514c}.k4{background:#f2b49e}.k0{background:#e3e7e6}.mkey small{flex-basis:100%;font-size:13px;color:var(--quiet)}
 #load{position:absolute;inset:0;display:grid;align-content:center;justify-content:center;grid-template-columns:min(420px,calc(100% - 40px));gap:14px;background:#fff;z-index:2}#load .name{font-size:26px;font-weight:500;letter-spacing:-.02em}
 progress{appearance:none;display:block;width:100%;height:8px;border:0;background:var(--rule)}progress::-webkit-progress-bar{background:var(--rule)}progress::-webkit-progress-value{background:var(--teal);transition:width .25s}progress::-moz-progress-bar{background:var(--teal)}
 #work{display:flex;flex-direction:column;gap:14px}#work[inert] :is(button,input,.ticks,output){opacity:.35}
@@ -41,7 +48,7 @@ progress{appearance:none;display:block;width:100%;height:8px;border:0;background
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:26px}#sheet h2{font-size:15px;margin:0 0 4px}#sheet p+h2{margin-top:12px}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:5px 14px 5px 0;border-bottom:1px solid #d6e2e2;font-variant-numeric:tabular-nums}tbody th{font-weight:400}tbody td{font-weight:650;font-size:15px;white-space:nowrap}
 .how{margin-top:12px;font-size:10px;line-height:1.33}.how p+p{margin-top:4px}.how .cite{font-size:9px}
-@media(max-width:820px){#app{display:block;height:auto}#view{height:56vh}#panel{padding:18px 20px;border-left:0}#legend{width:190px;left:8px;bottom:8px}
+@media(max-width:820px){#view:has(#map:not([hidden])){height:82vh}.mhead{padding:14px 20px 4px}.mhead h2{font-size:25px}.mkey{padding:6px 20px 12px}#app{display:block;height:auto}#view{height:56vh}#panel{padding:18px 20px;border-left:0}#legend{width:190px;left:8px;bottom:8px}
 #sheet{padding:18px}.pair,.cols{grid-template-columns:1fr}}
 @media print{@page{size:letter;margin:0}body{background:#fff}#app,.bar{display:none!important}#sheet{display:block!important;padding:.38in .55in .2in}.pair,.cols{grid-template-columns:1fr 1fr}
 .away figure img{aspect-ratio:1.42;object-fit:cover}} /* long street names need the room to stay on one page */
