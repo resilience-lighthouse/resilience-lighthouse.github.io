@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urban Resilience Lighthouse: extreme heat in New York City, street by street</title>
+<meta name="description" content="A research project on extreme heat in New York City, led by City College of New York. See where the next street tree would cool a Harlem block most, walk the field guide, and read the findings.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="/assets/img/icon.svg">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="first">
+  <div class="top">
+    <a class="name" href="/">Urban Resilience Lighthouse</a>
+    <nav aria-label="Main"><ul>
+      <li><a href="/block/">Plant a tree</a></li><li><a href="#guide">Field guide</a></li><li><a href="#record">Climate record</a></li><li><a href="#research">Research</a></li><li><a href="#people">People</a></li>
+    </ul></nav>
+  </div>
+  <div class="scene">
+  <div class="lead">
+    <p class="who">Heat research for New York City neighborhoods</p>
+    <h1>Same tree, same street. One cools three times as much.</h1>
+    <p>Two trees planted on the same day in Harlem. Over 30 years, the one in the sun takes more than three times as much heat off the sidewalk as the one already in shade.</p>
+  </div>
+  <div class="stage">
+    <img id="street" src="/assets/img/street-00.webp" width="1600" height="1000" fetchpriority="high" alt="Drawing of West 134th Street in Harlem on a hot afternoon. Two new yellow trees stand among the older ones, one on hot pavement in the sun, one where buildings and older trees already shade the sidewalk most of the day.">
+    <p class="mark sun"><b>In the sun</b><i></i>heat removed so far</p>
+    <p class="mark shade"><b>In the shade</b><i></i>heat removed so far</p>
+  </div>
+  <div class="act">
+    <div class="grow" id="grow" hidden><label for="years"><output id="when">Today</output></label>
+      <input id="years" type="range" min="0" max="30" step="5" value="0" aria-label="Years from today">
+      <div class="ticks" aria-hidden="true"><span>Today</span><span>10</span><span>20</span><span>30 years</span></div></div>
+    <a class="button" href="/block/">Find the best spot yourself</a>
+    <div class="heat" role="img" aria-label="Color scale: teal is 90°F or less, pale is about 100°F, dark red is 112°F or more"><span>How hot the street feels at 3 pm, °F</span><i></i><b>90</b><b>100</b><b>110</b></div>
+  </div>
+  </div>
+  <div class="about">
+    <p>The Urban Resilience Lighthouse turns climate science into tools a neighborhood can use. Led by City College of New York and funded by the U.S. Department of Energy. <a href="#research">About the project</a></p>
+    <p class="source">Model estimate for the weather of June 24, 2025. Heat removed is the hours that feel above 100°F, added up over every square meter of sidewalk. Not yet measured on the street. Data: NYC Open Data, U.S. Forest Service, Central Park station, ERA5. <a href="/block/method.html">How we know, step by step</a></p>
+  </div>
+</header>
+<main id="main">
+  <section class="guide" id="guide" aria-labelledby="h-guide">
+    <img src="/assets/img/field-guide.avif" width="1600" height="1200" loading="lazy" alt="Hands holding the printed field guide open at its walking tour map, with more copies fanned out behind.">
+    <div>
+      <h2 id="h-guide">Walk Harlem and feel the difference.</h2>
+      <p><i>A Field Guide to Microclimates of Harlem</i> is a pocket booklet about what makes a street feel hot or cool. Its walk has six stops, from a paved plaza to a waterfall.</p>
+      <ol class="sites" type="A"><li>Community garden cluster</li><li>PS 154 Climate Adaptation Project</li><li>Adam Clayton Powell Jr. Plaza</li><li>Hancock Park</li><li>A. Philip Randolph Square</li><li>Morningside Park waterfall</li></ol>
+      <a class="button" href="https://freight.cargo.site/m/N2921266869664346121620489974667/Field-Guide_Spreads.pdf">Read the booklet (PDF)</a>
+    </div>
+  </section>
+
+  <section class="nights" id="record" aria-labelledby="h-record">
+    <div class="split"><h2 id="h-record">Central Park has lost a month of freezing nights.</h2>
+    <p>The park had 95 freezing nights a year in the late 1800s. In the last 30 years it averaged 65 a year. In the picture, each row is a year from January to December, and teal marks the freezing nights.</p></div>
+    <figure class="record">
+      <img src="/assets/img/central-park-nights.png" width="366" height="156" loading="lazy" alt="Daily low temperatures in Central Park, 1870 at the top to 2025 at the bottom. The teal bands of freezing nights at both sides narrow toward the present.">
+      <div class="years" aria-hidden="true"><span style="top:0">1870</span><span style="top:50%">1948</span><span style="bottom:30px">2025</span></div>
+      <div class="months" aria-hidden="true"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+    </figure>
+    <div class="foot source">
+      <p class="key"><i style="background:#0f6973"></i>32°F or colder <i style="background:#f6c4b2"></i>55°F <i style="background:#9c2430"></i>80°F</p>
+      <p>Lowest temperature each day, °F. Averages for 1870 to 1899 and 1996 to 2025. NOAA, Central Park station. <a href="https://zihaozhang.cc/projects/thresholds/">Explore every day in Thresholds of Winter</a></p>
+    </div>
+  </section>
+
+  <section class="research" id="research" aria-labelledby="h-research">
+    <div class="split" style="align-items:start"><h2 id="h-research">Heat differs from block to block. So should the response.</h2>
+    <div class="stack"><p>Extreme heat falls hardest on low-income households and communities of color, through unequal housing, too little cooling and the cost of air conditioning. City-wide numbers hide where.</p>
+    <p>The Urban Resilience Lighthouse joins high-resolution climate modeling with community-based research. Its team brings together atmospheric science, engineering, public health, social science and landscape architecture.</p>
+    <p>Co-Map is our set of public tools. The first one lets you test where the next street tree should go. <a href="/block/">Plant a tree on West 134th Street</a></p>
+    <p><a href="mailto:jbooth@ccny.cuny.edu">Work with us in your neighborhood</a></p></div></div>
+  </section>
+
+  <section aria-labelledby="h-papers"><h2 class="block-head" id="h-papers">Publications by project members</h2>
+    <ul class="papers">
+      <li><span>2024</span><div><a href="https://doi.org/10.1038/s41598-024-78704-9">Increasing extreme hourly precipitation risk for New York City after Hurricane Ida</a><p>C. Mossel, S. A. Hill, N. R. Samal, J. F. Booth, N. Devineni. <i>Scientific Reports</i>.</p></div></li>
+      <li><span>2024</span><div><a href="https://doi.org/10.1029/2023JD040074">Assessing the Impact of Climate Change on Atmospheric Rivers: A Modeling Perspective</a><p>C. Ordaz Osorio, J. F. Booth, A. N. LeGrande, C. M. Naud. <i>Journal of Geophysical Research: Atmospheres</i>.</p></div></li>
+      <li><span>2024</span><div><a href="https://doi.org/10.1111/nyas.15116">NPCC4: New York City climate risk information 2022—observations and projections</a><p>C. Braneon, L. Ortiz, D. Bader, N. Devineni, and others. <i>Annals of the New York Academy of Sciences</i>.</p></div></li>
+      <li><span>2024</span><div><a href="https://doi.org/10.1080/10810730.2024.2361842">A Systems Map of the Challenges of Climate Communication</a><p>J. Heneghan, D. C. John, S. M. Bartsch, R. Piltch-Loeb, and others. <i>Journal of Health Communication</i>.</p></div></li>
+      <li><span>2023</span><div><a href="https://doi.org/10.1038/s41467-023-36289-3">The unprecedented Pacific Northwest heatwave of June 2021</a><p>R. H. White, S. Anderson, J. F. Booth, and others. <i>Nature Communications</i>.</p></div></li>
+      <li><span>2023</span><div><a href="https://doi.org/10.1029/2022GL101211">Northern Hemisphere Heat Extremes in a Warmer Climate: More Probable but Less Colocated With Blocking</a><p>V. Narinesingh, J. F. Booth, Y. Ming. <i>Geophysical Research Letters</i>.</p></div></li>
+    </ul></section>
+
+  <section id="people" aria-labelledby="h-people"><h2 class="block-head" id="h-people">People</h2>
+    <ul class="people">
+      <li><h3>James F. Booth</h3><p>Lead Principal Investigator<br>Earth &amp; Atmospheric Science, CCNY</p></li>
+      <li><h3>Spencer Hill</h3><p>Co-Investigator<br>Earth &amp; Atmospheric Science, CCNY</p></li>
+      <li><h3>Prathap Ramamurthy</h3><p>Co-Investigator<br>Grove School of Engineering, CCNY</p></li>
+      <li><h3>Naresh Devineni</h3><p>Co-Investigator<br>Grove School of Engineering, CCNY</p></li>
+      <li><h3>Katia Lamer</h3><p>Co-Investigator<br>Brookhaven National Lab</p></li>
+      <li><h3>Yana Kucheva</h3><p>Co-Investigator<br>Colin Powell School for Civic and Global Leadership, CCNY</p></li>
+      <li><h3>Rachael Piltch-Loeb</h3><p>Co-Investigator<br>CUNY School of Public Health</p></li>
+      <li><h3>Zihao Zhang</h3><p>Co-Investigator<br>Spitzer School of Architecture, CCNY</p></li>
+      <li><h3>Bryce Harrop</h3><p>Collaborator<br>Pacific Northwest National Laboratory</p></li>
+      <li><h3>Jordan Eissner</h3><p>Postdoctoral Researcher<br>Earth &amp; Atmospheric Science, CCNY</p></li>
+      <li><h3>Gregory Randazzo</h3><p>Doctoral Researcher<br>Earth &amp; Atmospheric Science, CCNY</p></li>
+      <li><h3>Mahbuba Jyoti</h3><p>Graduate Research Assistant<br>Grove School of Engineering, CCNY</p></li>
+      <li><h3>Emily Comfort</h3><p>Graduate Research Assistant<br>Spitzer School of Architecture, CCNY</p></li>
+    </ul></section>
+</main>
+<footer>
+  <div class="stack"><h3>Contact</h3><p>James F. Booth, Associate Professor<br>City College of New York<br><a href="mailto:jbooth@ccny.cuny.edu">jbooth@ccny.cuny.edu</a>, <a href="tel:+12126506471">212-650-6471</a></p></div>
+</footer>
+<script>
+// The two trees grow from today to 20 years once, then the slider is the visitor's.
+const slider = document.getElementById('years'), street = document.getElementById('street'), when = document.getElementById('when');
+const file = y => `/assets/img/street-${String(y).padStart(2, '0')}.webp`;
+// Heat each tree has removed by each year (block/method.html), as a share of the sunny tree's 30-year total.
+const removed = { sun: [0, 428, 1060, 1928, 2870, 3848, 4893], shade: [0, 15, 50, 145, 315, 565, 913] };
+const bars = Object.keys(removed).map(k => [document.querySelector(`.mark.${k} i`), removed[k]]);
+const stills = [0, 5, 10, 15, 20, 25, 30].map(y => { const i = new Image(); i.src = file(y); return i; });
+function show(y) { slider.value = y; street.src = file(y); when.textContent = y ? `In ${y} years` : 'Today'; slider.setAttribute('aria-valuetext', when.textContent);
+  for (const [bar, sums] of bars) bar.style.setProperty('--v', sums[y / 5] / 4893); }
+document.getElementById('grow').hidden = false;
+let play; slider.oninput = () => { clearInterval(play); play = -1; show(+slider.value); };
+addEventListener('load', () => {
+  if (play) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show(20);
+  play = setInterval(() => { show(+slider.value + 5); if (+slider.value >= 20) clearInterval(play); }, 700);
+});
+</script>
+</body>
+</html>
