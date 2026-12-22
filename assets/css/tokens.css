@@ -1,5 +1,5 @@
-/* Colors and type from A Field Guide to Microclimates of Harlem. Coral is a surface; text on it is ink. */
-@import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap');
+/* Color belongs to data: teal is cooler, red is hotter, yellow is a new tree. Everything else is ink on white. */
+@import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap');
 :root {
   --ink: #0c3038;
   --teal: #0f6973;
@@ -10,8 +10,15 @@
   --new: #ffc72c;      /* trees a visitor or the page adds */
   --standing: #a9c9c4; /* trees that stand there now */
   --white: #fff;
-  --rule: #c9d9da;
-  --sign: "Jost", "Century Gothic", system-ui, sans-serif;
+  --paper: #f3f0ea;    /* the pale tone of a data picture where nothing is marked */
+  --cool: #dbe8e9;     /* grounds that tell the sections apart: data stories, */
+  --sand: #ece6da;     /* tools, */
+  --rose: #fbe0d7;     /* the field guide */
+  --rule: #cfd6d5;
+  --quiet: #435c61;    /* captions and sources */
+  --heat: linear-gradient(90deg, #0f7681, #8fc8c6 30%, #f9dccb 55%, #ef8272 78%, #9c2430);
+  --sign: "Libre Franklin", "Franklin Gothic Medium", Arial, sans-serif;
   --text: "Source Serif 4", Georgia, serif;
-  --edge: clamp(18px, 4.2vw, 64px);
+  --head: 64px;        /* the header that stays in view */
+  --edge: clamp(20px, 4vw, 72px);
 }

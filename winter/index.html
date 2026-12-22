@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thresholds of Winter: 156 years of days in Central Park</title>
+<meta name="description" content="Central Park has lost a month of freezing nights, and its first warm day comes five weeks earlier. Explore every day since 1870.">
+<meta property="og:title" content="Thresholds of Winter: 156 years of days in Central Park"><meta property="og:description" content="Central Park has lost a month of freezing nights, and its first warm day comes five weeks earlier. Explore every day since 1870."><meta property="og:image" content="https://resilience-lighthouse.github.io/assets/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="/assets/img/icon.svg">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="winter.css">
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap">
+  <a class="name" href="/">Urban Resilience Lighthouse</a>
+  <button id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main"><ul><li><a href="/#stories" aria-current=true>Data stories</a></li><li><a href="/#tools">Tools</a></li><li><a href="/#work">Work with us</a></li><li><a href="/#research">Research</a></li><li><a href="/#people">People</a></li></ul></nav>
+</header>
+<main id="main" class="winter">
+  <div class="ask wrap"><p class="kind"><b>Data story</b> Thresholds of Winter</p><h1 class="d" id="title" aria-live="polite">Central Park has lost a month of freezing nights.</h1></div>
+  <div class="bar wrap">
+    <fieldset class="views"><legend class="skip">Show me</legend><label><input type="radio" name="view" value="freeze" checked><span>Freezing nights</span></label><label><input type="radio" name="view" value="spring"><span>First warm day</span></label><label><input type="radio" name="view" value="hot"><span>Hot nights</span></label><label><input type="radio" name="view" value="own"><span>Set my own</span></label></fieldset>
+    <div class="then"><p><span>1870 to 1899</span><b id="a"></b></p><p><span>1996 to 2025</span><b id="b"></b></p><p class="unit" id="unit"></p></div>
+  </div>
+  <div class="own wrap" id="own" hidden>
+    <label>Look at <select id="metric"><option value="tmin">the night’s low</option><option value="tmax">the day’s high</option></select></label>
+    <label>that is <select id="op"><option value="ge">at or above</option><option value="le">at or below</option></select></label>
+    <label class="slide"><output id="limit"></output><input id="t" type="range" min="0" max="100" value="80"></label>
+  </div>
+  <figure class="wrap"><div class="years">
+    <span></span><p class="cap" id="how"></p><p class="cap" id="what"></p>
+    <div class="row lab" aria-hidden="true"><span>1870</span><span>1900</span><span>1930</span><span>1960</span><span>1990</span><span>2025</span></div>
+    <div class="row days"><canvas id="c" width="365" height="156" role="img" aria-label="One row for each year from 1870 at the top to 2025 at the bottom, one column for each day."></canvas><p id="tip" hidden></p></div>
+    <div class="row"><svg id="count" viewBox="0 0 100 156" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true"><path id="each" fill="#a9cfcc"/><path id="line" fill="none" stroke="#0c3038" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div>
+    <span></span><div class="months" aria-hidden="true"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div><div class="months count" aria-hidden="true"><span id="lo"></span><span id="hi"></span></div>
+  </div>
+  <p class="s">Each row is a year and each square is a day. Point at a day, or tap it, to read its temperatures. The line at the right is the average of the 30 years before. White squares are missing. NOAA, Central Park station, 1870 to 2025, °F.</p></figure>
+  <section class="block wrap grid"><h2>Why a threshold matters</h2>
+    <div class="stack"><p class="lede">Averages hide the lines that living things respond to. Many trees need a run of cold before they can bud. Early warmth can wake them before the last frost. A night that stays hot gives the body no time to recover.</p>
+    <details><summary>About the data</summary>
+      <p>NOAA daily minimum and maximum temperatures, °F, Central Park station, 1870 to 2025. “Freezing” is a low of 32°F or colder. A “hot night” is a low of 70°F or warmer. The “first warm day” is the first day of the year with a high of 60°F or warmer. The large numbers compare the averages of the first and the last 30 years. December 31 of leap years is counted but not drawn.</p>
+      <p>The record holds both global warming and the warming of the city around the park. Instruments and their place in the park have also changed since 1870, so the change is not the effect of global warming alone.</p>
+      <p><a href="central-park-daily.json" download>Download the data</a></p></details></div></section>
+  <section class="band sand next"><div class="wrap grid"><div class="stack"><p class="kind"><b>Next</b> Tool</p><h2>Heat is rising. Find where one tree would cool a street most.</h2></div><p class="actions"><a class="button out" href="/block/" target="_blank" rel="noopener">Plant a tree<span class="vh"> (opens in a new tab)</span></a><a class="button line go" href="/#tools">All tools</a></p></div></section>
+</main>
+<footer class="wrap"><div class="grid">
+  <p class="name">Urban Resilience Lighthouse</p>
+  <div><h3>Funded by</h3><p>U.S. Department of Energy</p></div>
+  <div><h3>Institutions</h3><p>City College of New York<br>CUNY School of Public Health<br>Brookhaven National Laboratory<br>Pacific Northwest National Laboratory</p></div>
+  <div><h3>Contact</h3><p>James F. Booth, City College of New York<br><a href="mailto:jbooth@ccny.cuny.edu">jbooth@ccny.cuny.edu</a><br><a href="tel:+12126506471">212-650-6471</a></p><p style="margin-top:14px"><a href="/block/method.html">Method and data</a></p></div>
+</div></footer>
+<script src="/assets/site.js"></script>
+<script src="winter.js"></script>
+</body>
+</html>

@@ -107,14 +107,14 @@ const ALL = P.worth(), BEST = ALL[0], score = items => Math.round(100 * P.life(y
 // ---------- the drawing
 const canvas = $('c'), R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: EMBED, preserveDrawingBuffer: true });
 R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-const scene = new THREE.Scene(); if (!EMBED) scene.background = new THREE.Color('#fdf3ef');
+const scene = new THREE.Scene(); if (!EMBED) scene.background = new THREE.Color('#ffffff');
 const cam = new THREE.OrthographicCamera(); cam.position.set(-190, 260, 260);
 const ctl = new OrbitControls(cam, canvas); ctl.maxPolarAngle = 1.2; ctl.minZoom = .7; ctl.maxZoom = 6; ctl.target.set(0, 0, 0);
-scene.add(new THREE.HemisphereLight('#ffffff', '#f3cdc0', 2.3));
+scene.add(new THREE.HemisphereLight('#ffffff', '#d9d4ca', 2.3));
 const light = new THREE.DirectionalLight('#ffffff', 1.7); light.castShadow = true; light.shadow.mapSize.set(2048, 2048); light.shadow.normalBias = .4;
 Object.assign(light.shadow.camera, { left: -170, right: 170, top: 170, bottom: -170, near: 1, far: 900 }); scene.add(light);
 const flat = (w, h, m, y) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.rotation.x = -Math.PI / 2; p.position.y = y; scene.add(p); return p; };
-flat(W, H, new THREE.MeshBasicMaterial({ color: '#f4e3dc' }), -.1);
+flat(W, H, new THREE.MeshBasicMaterial({ color: '#efece5' }), -.1);
 const RAMP = [[90, 0x0f7681], [96.6, 0x8fc8c6], [102.1, 0xf9dccb], [107.2, 0xef8272], [112, 0x9c2430]].map(([t, c]) => [t, c >> 16, c >> 8 & 255, c & 255]);
 function color(t) {
   if (t <= 90) return RAMP[0].slice(1);
@@ -129,7 +129,7 @@ const curb = [];
 for (const r of D.roads) for (const ring of r) for (let i = 1; i < ring.length; i++) { const [a, b] = [ring[i - 1], ring[i]]; if (within(...a) && within(...b)) curb.push(a[0], .08, -a[1], b[0], .08, -b[1]); }
 scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(curb, 3)), ink));
 
-const wall = new THREE.MeshLambertMaterial({ color: '#fffdfb' }), cut = new THREE.MeshBasicMaterial({ color: '#fbeae3' });
+const wall = new THREE.MeshLambertMaterial({ color: '#ffffff' }), cut = new THREE.MeshBasicMaterial({ color: '#f8f6f1' });
 const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 const solids = [];
 for (const b of D.buildings) {
